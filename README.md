@@ -38,7 +38,7 @@ The full explanation, including what breaks and how it is repaired, is in
 | Forms | React Hook Form with the zod resolver |
 | Drag and drop | dnd-kit |
 | API | NestJS, TypeScript |
-| Persistence | PostgreSQL 16, Drizzle ORM, Drizzle Kit migrations |
+| Persistence | PostgreSQL 17, Drizzle ORM, Drizzle Kit migrations |
 | Validation | zod — the same schemas on both sides of the wire |
 | Auth | GitHub OAuth, JWT |
 | Errors | RFC 9457 Problem Details |
