@@ -19,7 +19,8 @@ POST /logout                          → ends the session
 
 The paths are Spring Security's defaults, left as they are. After the callback the browser
 holds an `HttpOnly`, `Secure`, `SameSite=Lax` session cookie and nothing else — no token in
-`localStorage` for a script to read. Writes are protected by Spring Security's cookie-based
+`localStorage` for a script to read. The session itself is stored in PostgreSQL with Spring
+Session JDBC, so it survives Cloud Run scaling to zero. Writes are protected by Spring Security's cookie-based
 CSRF token, which Angular's `HttpClient` already knows how to send back as `X-XSRF-TOKEN`.
 This is the proposed shape; the decision between a session and a JWT gets its own record
 when [#30](https://github.com/vgt3j4d4/meridian/issues/30) is built.

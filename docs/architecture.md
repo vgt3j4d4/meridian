@@ -22,6 +22,11 @@ one container serves both. Same origin means the session cookie needs no cross-s
 configuration, there is no CORS policy to get wrong, and there is one thing to deploy and
 roll back.
 
+It runs on Google Cloud Run and scales to zero when idle; the database is Neon's free
+PostgreSQL, which does the same. Sessions are stored in PostgreSQL with Spring Session JDBC,
+because an instance that scales to zero loses its memory. See
+[ADR 0012](decisions/0012-cloud-run-and-neon-for-hosting.md).
+
 Locally they run apart: the Angular dev server on `:4200` proxies `/api` to Spring Boot on
 `:8080`, so the browser still sees one origin and the cookie behaves the same way it does
 in production.

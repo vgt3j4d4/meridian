@@ -32,7 +32,7 @@ container. Secrets are read from the environment and have no committed default:
 | Variable | Purpose |
 |---|---|
 | `GITHUB_CLIENT_ID` / `GITHUB_CLIENT_SECRET` | OAuth app credentials |
-| `DATABASE_URL`, `DATABASE_USERNAME`, `DATABASE_PASSWORD` | Production only; local uses the compose defaults |
+| `DATABASE_URL`, `DATABASE_USERNAME`, `DATABASE_PASSWORD` | Production only — the Neon connection; local uses the compose defaults |
 
 Spring Boot reads `api/.env` through `spring.config.import=optional:file:.env[.properties]`.
 `.env` is gitignored; `.env.example` documents the shape.
@@ -103,5 +103,5 @@ Locally the console log is human-readable. The `prod` profile switches it to str
 JSON (`logging.structured.format.console=ecs`), where something is parsing it:
 
 ```bash
-fly logs | grep 3f9c1a2e
+gcloud logging read 'jsonPayload.requestId="3f9c1a2e"' --limit 50
 ```

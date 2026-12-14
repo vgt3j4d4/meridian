@@ -48,7 +48,7 @@ The full explanation, including what breaks and how it is repaired, is in
 | Tooling | Storybook, MSW |
 | Local dev | Docker Compose |
 | CI | GitHub Actions |
-| Hosting | Fly.io — one image, Spring Boot serving the built Angular app |
+| Hosting | Google Cloud Run (one image, Spring Boot serving the built Angular app) and Neon for PostgreSQL — $0 at hobby traffic |
 
 The project started on React and NestJS and moved before any code was written;
 [ADR 0007](docs/decisions/0007-angular-and-spring-boot.md) says why.
