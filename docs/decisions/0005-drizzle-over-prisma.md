@@ -1,6 +1,6 @@
 # 0005 — Drizzle over Prisma
 
-**Status:** Accepted · 2026-08-18
+**Status:** Superseded by [0011](0011-jpa-for-crud-jdbcclient-for-ranking.md) · 2026-12-14 (accepted 2026-08-18)
 
 ## Context
 

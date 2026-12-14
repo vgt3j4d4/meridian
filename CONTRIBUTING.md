@@ -25,7 +25,7 @@ back into it.
 feat/24-fractional-indexing
 fix/71-rank-collision-on-cross-parent-move
 chore/7-repo-hygiene
-docs/adr-separate-ai-service
+docs/adr-openapi-contract
 ```
 
 Both long-lived branches are protected. No direct commits to either — everything arrives
@@ -73,8 +73,8 @@ Every change goes through a PR, including your own. The checklist:
 
 - [ ] CI is green — build, tests, lint
 - [ ] New behaviour has a test that fails without the change
-- [ ] Public API changes are reflected in the shared zod schemas and the OpenAPI output
-- [ ] Schema changes ship as a Drizzle Kit migration, never as an edit to an applied one
+- [ ] Public API changes are in the committed `api/openapi.json` and the regenerated client
+- [ ] Schema changes ship as a new Flyway migration, never as an edit to an applied one
 - [ ] A decision with a real alternative got an ADR in `docs/decisions/`
 - [ ] The issue is linked with `fixes #<id>`
 
@@ -85,14 +85,12 @@ Squash-merge. The PR title becomes the commit message, so write it as one.
 Run them before you open the PR — CI running them is not a substitute for you knowing.
 
 ```bash
-npm --prefix api test          # unit — Vitest
-npm --prefix api run test:e2e  # integration, against real Postgres via Testcontainers
-npm --prefix web test          # unit — Vitest + Testing Library
+(cd api && ./mvnw verify)      # unit + integration, against real Postgres via Testcontainers
+npm --prefix web test          # unit — Vitest
 npm --prefix web run e2e       # Playwright
-pytest ai/                     # AI service
 ```
 
-Integration tests run against real PostgreSQL through Testcontainers. There is no SQLite
+Integration tests run against real PostgreSQL through Testcontainers. There is no H2
 fallback and no in-memory substitute — a test that passes against a database you do not
 deploy is not evidence of anything.
 
@@ -100,17 +98,19 @@ deploy is not evidence of anything.
 
 Formatting is enforced in CI, not in review. Run the formatter and move on.
 
-- **TypeScript** — Prettier and ESLint. `strict` stays on, and so does
-  `noUncheckedIndexedAccess`. No `any`; if a type is genuinely unknown it is `unknown`,
-  and it gets narrowed.
-- **Python** — ruff and mypy. Type hints on every signature, imports at the top grouped
-  stdlib / third-party / local, constants in `UPPER_SNAKE_CASE` at module scope.
+- **Java** — Spotless with google-java-format, checked in `./mvnw verify`. Request and
+  response types are records. `Optional` is a return type, never a field or a parameter.
+- **TypeScript** — Prettier and ESLint with `angular-eslint`. `strict` and Angular's strict
+  templates stay on, and so does `noUncheckedIndexedAccess`. No `any`; if a type is
+  genuinely unknown it is `unknown`, and it gets narrowed.
 - **Layering** — controller → service → repository. Controllers do not touch the database,
-  services do not know about HTTP, and Drizzle row types do not cross the controller
-  boundary. Constructor injection only in Nest — it keeps a provider testable without the
-  DI container, and makes an over-large dependency list visibly uncomfortable.
-- **Schemas** — request and response shapes are zod schemas in `shared/`, imported by both
-  sides. A DTO defined twice is a DTO that will disagree with itself.
+  services do not know about HTTP, and JPA entities do not cross the controller boundary.
+  Constructor injection only in Spring — no field `@Autowired`. It keeps a bean testable
+  without the container, and makes an over-large dependency list visibly uncomfortable.
+  In Angular, `inject()` is the idiom; the same discomfort applies when the list grows.
+- **Contract** — request and response shapes are Java records in their feature package.
+  The TypeScript types are generated from them, never written by hand. A DTO defined twice
+  is a DTO that will disagree with itself.
 
 ## Documentation
 

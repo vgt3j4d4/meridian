@@ -3,10 +3,11 @@
 Visual user story mapping — epics, features and stories on a drag-and-drop grid.
 
 A story map is a two-dimensional picture of a product: epics across the top, features
-beneath them, stories stacked below in priority order. Meridian is that picture, in the
-browser, with the cards rearrangeable by drag, keyboard, or both. HTML and CSS grid, not
-canvas — so every card is a real focusable element and the whole board works with a
-screen reader.
+beneath them, stories stacked below in priority order, and iterations slicing across the
+whole board. Meridian is that picture, in the browser, with the cards rearrangeable by
+drag, keyboard, or both. Stories carry the role they serve and the iteration they ship in.
+HTML and CSS grid, not canvas — so every card is a real focusable element and the whole
+board works with a screen reader.
 
 **Status: in development.** Nothing is deployed yet. See [the roadmap](docs/roadmap.md)
 for what is being built and in what order.
@@ -30,53 +31,53 @@ The full explanation, including what breaks and how it is repaired, is in
 
 | Layer | Choice |
 |---|---|
-| Frontend | React 19, TypeScript, Vite |
-| Styling | Tailwind CSS v4 |
-| Server state | TanStack Query |
-| Client state | Zustand with Immer |
-| Routing | React Router |
-| Forms | React Hook Form with the zod resolver |
-| Drag and drop | dnd-kit |
-| API | NestJS, TypeScript |
-| Persistence | PostgreSQL 17, Drizzle ORM, Drizzle Kit migrations |
-| Validation | zod — the same schemas on both sides of the wire |
-| Auth | GitHub OAuth, JWT |
+| Frontend | Angular 22 — standalone components, signals, zoneless |
+| UI | Angular Material (M3 theming), SCSS, CSS grid for the board |
+| Board state | NgRx SignalStore |
+| Routing | Angular Router |
+| Forms | Typed reactive forms |
+| Drag and drop | Angular CDK drag-drop, plus keyboard moves |
+| API | Spring Boot 4, Java 25 |
+| Persistence | PostgreSQL 17, Spring Data JPA, `JdbcClient` for the ranking path, Flyway |
+| Contract | OpenAPI from springdoc; the Angular client is generated from it |
+| Validation | Jakarta Bean Validation |
+| Auth | Spring Security, GitHub OAuth2 login |
 | Errors | RFC 9457 Problem Details |
-| Logging | pino with correlation IDs |
-| AI service | Python 3.13, FastAPI, Pydantic v2, Claude Opus 5 |
-| Testing | Vitest, Testing Library, Playwright, pytest |
+| Logging | Structured JSON logging with MDC correlation IDs |
+| Testing | JUnit, Mockito, jqwik, Testcontainers, Vitest, Playwright |
 | Tooling | Storybook, MSW |
 | Local dev | Docker Compose |
 | CI | GitHub Actions |
-| Hosting | Fly.io |
+| Hosting | Fly.io — one image, Spring Boot serving the built Angular app |
+
+The project started on React and NestJS and moved before any code was written;
+[ADR 0007](docs/decisions/0007-angular-and-spring-boot.md) says why.
 
 ## Layout
 
 ```
-web/     React application
-api/     NestJS service
-ai/      FastAPI service for the AI features
+web/     Angular application
+api/     Spring Boot service
 docs/    Architecture, data model, ranking, decision records
 ```
 
 ## Getting started
 
-Requires Docker, Node 22 and Python 3.13.
+Requires Docker, JDK 25 and Node 24 (`nvm use` picks it up from `.nvmrc`).
 
 ```bash
 docker compose up -d          # PostgreSQL
-npm --prefix api run start:dev
-npm --prefix web run dev
+(cd api && ./mvnw spring-boot:run)
+npm --prefix web start
 ```
 
-The AI service is optional — the board works without it. Full setup is in
-[`docs/development.md`](docs/development.md).
+Full setup is in [`docs/development.md`](docs/development.md).
 
 ## Documentation
 
 | Document | What it covers |
 |---|---|
-| [Architecture](docs/architecture.md) | The three services, request flow, state ownership |
+| [Architecture](docs/architecture.md) | The two tiers, request flow, state ownership |
 | [Ranking](docs/ranking.md) | Fractional indexing, rebalancing, concurrency |
 | [Data model](docs/data-model.md) | Tables, relationships, why the schema is shaped this way |
 | [API](docs/api.md) | Endpoints, error contract, authentication |
