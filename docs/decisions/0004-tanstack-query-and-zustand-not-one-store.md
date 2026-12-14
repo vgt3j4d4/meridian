@@ -1,6 +1,6 @@
 # 0004 — TanStack Query and Zustand, not one store
 
-**Status:** Accepted · 2026-08-18
+**Status:** Superseded by [0010](0010-ngrx-signalstore-for-board-state.md) · 2026-12-14 (accepted 2026-08-18)
 
 ## Context
 

@@ -1,6 +1,6 @@
 # 0003 — A separate service for the AI features
 
-**Status:** Accepted · 2026-08-18
+**Status:** Superseded by [0008](0008-ai-features-out-of-scope.md) · 2026-12-14 (accepted 2026-08-18)
 
 ## Context
 

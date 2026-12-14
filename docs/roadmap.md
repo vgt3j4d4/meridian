@@ -1,6 +1,6 @@
 # Roadmap
 
-Eight milestones, 58 issues. The
+Seven milestones, 48 issues. The
 [GitHub milestones](https://github.com/vgt3j4d4/meridian/milestones) are the live version;
 this page explains the ordering.
 
@@ -11,9 +11,8 @@ this page explains the ordering.
 | M3 | Board UI | 6 | The grid, rendering real data |
 | M4 | Drag & drop & ranking | 6 | The reason this project exists |
 | M5 | Auth & sharing | 4 | GitHub OAuth, multiple maps, public links |
-| M6 | Story metadata | 3 | Points, personas, release swimlanes |
+| M6 | Story metadata | 3 | Points, roles, iteration swimlanes |
 | M7 | Testing & polish | 10 | Test suites, Storybook, accessibility, README |
-| M8 | AI drafting | 10 | Draft, gap analysis, split, criteria, evals |
 
 ## Why this order
 
@@ -22,10 +21,10 @@ and CI green on every push. Standing up a pipeline against an empty app takes an
 doing it against a finished app takes a week, and you find out in the week you wanted to be
 done.
 
-**Contracts before features.** M2 builds nothing a user can see. It establishes the shared
-zod schemas, the layering, the RFC 9457 error shape and correlation-ID logging. Everything
-after inherits those. Retrofitting an error contract across twenty endpoints is work that
-never actually gets done.
+**Contracts before features.** M2 builds nothing a user can see. It establishes the OpenAPI
+contract and the client generated from it, the layering, Bean Validation, the RFC 9457
+error shape and correlation-ID logging. Everything after inherits those. Retrofitting an
+error contract across twenty endpoints is work that never actually gets done.
 
 **Render before you drag.** M3 puts real data on screen with no interaction beyond CRUD.
 Building drag-and-drop against a board that cannot yet display a map means debugging two
@@ -43,15 +42,10 @@ at which the tool becomes usable rather than a demo.
 **M7 after M6, not woven through.** Metadata changes component shapes; writing the unit
 tests and Storybook stories first means writing them twice.
 
-**M8 last, and first to cut.** The AI features sit on top of a working product. If the
-timeline tightens, M1–M7 is a complete, deployed, defensible application and M8 is the
-part that was not reached. That asymmetry is deliberate — nothing earlier depends on
-anything in M8.
-
-Within M8, [#56 — the eval harness](https://github.com/vgt3j4d4/meridian/issues/56) is the
-one to protect. Four LLM endpoints put you level with everyone who has called an API; a
-rubric-scored eval suite that fails CI on prompt regression is the part almost nobody has.
-Cut a feature before cutting the evals.
+**M7 is the finish line.** M1–M7 is a complete, deployed, defensible application. An
+eighth milestone of AI drafting features used to follow it; it was dropped when the stack
+moved to Angular and Spring Boot, and its issues are closed as not planned. See
+[ADR 0008](decisions/0008-ai-features-out-of-scope.md).
 
 ## Definition of done
 

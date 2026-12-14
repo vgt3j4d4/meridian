@@ -1,22 +1,28 @@
 # API
 
-Base path `/api/v1`. JSON in, JSON out. The OpenAPI page is at `/api/docs` and is generated
-from the same zod schemas the code validates with — it cannot drift from the
-implementation, because there is only one definition.
+Base path `/api/v1`. JSON in, JSON out. The OpenAPI page is at `/api/docs`, rendered by
+springdoc from the controllers and the request and response records they use. The Angular
+client and its types are generated from that same document, so the page cannot drift from
+the implementation and the client cannot drift from the page
+([ADR 0009](decisions/0009-openapi-as-the-shared-contract.md)).
 
 ## Authentication
 
-**Users** sign in with GitHub OAuth and receive a JWT.
+**Users** sign in with GitHub through Spring Security's OAuth2 login.
 
 ```http
-GET  /api/v1/auth/github            → redirect to GitHub
-GET  /api/v1/auth/github/callback   → sets the session, issues a JWT
+GET  /oauth2/authorization/github     → redirect to GitHub
+GET  /login/oauth2/code/github        → callback; creates the session
+GET  /api/v1/me                       → the signed-in user, or 401
+POST /logout                          → ends the session
 ```
 
-```http
-GET /api/v1/maps
-Authorization: Bearer eyJ…
-```
+The paths are Spring Security's defaults, left as they are. After the callback the browser
+holds an `HttpOnly`, `Secure`, `SameSite=Lax` session cookie and nothing else — no token in
+`localStorage` for a script to read. Writes are protected by Spring Security's cookie-based
+CSRF token, which Angular's `HttpClient` already knows how to send back as `X-XSRF-TOKEN`.
+This is the proposed shape; the decision between a session and a JWT gets its own record
+when [#30](https://github.com/vgt3j4d4/meridian/issues/30) is built.
 
 No password is ever stored. GitHub OAuth is also the honest choice for the audience — the
 people who look at a story-mapping tool have GitHub accounts, and a registration form is a
@@ -28,12 +34,12 @@ reason to close the tab.
 GET /api/v1/public/m/{token}
 ```
 
-Separate guard, separate route prefix. The public path cannot reach a write handler
-because those handlers are not mounted under it.
+Separate security filter chain, separate route prefix. The public path cannot reach a write
+handler because no write handler is mapped under it.
 
 ## Errors — RFC 9457
 
-Every error is `application/problem+json`.
+Every error is `application/problem+json`, built on Spring's `ProblemDetail`.
 
 ```json
 {
@@ -41,28 +47,28 @@ Every error is `application/problem+json`.
   "title": "Validation failed",
   "status": 400,
   "detail": "2 fields are invalid",
-  "instance": "/api/v1/stories/4f2c…/position",
+  "instance": "/api/v1/stories/4f2c…",
   "requestId": "3f9c1a2e-…",
   "errors": [
-    { "path": "beforeId", "message": "Expected uuid, received string" },
-    { "path": "points",   "message": "Expected number, received string" }
+    { "path": "title",  "message": "must not be blank" },
+    { "path": "points", "message": "must be greater than or equal to 0" }
   ]
 }
 ```
 
-`errors` is the flattened zod issue list, so client and server describe a bad field in the
-same words. `requestId` matches the `x-request-id` header and every log line the request
-produced.
+`errors` is the flattened list of Bean Validation field errors. `requestId` matches the
+`X-Request-Id` header and every log line the request produced. One
+`@RestControllerAdvice` builds every one of these; no controller builds an error body by
+hand.
 
 | Status | When |
 |---|---|
-| 400 | zod parse failure, or a malformed body |
-| 401 | Missing, expired or invalid token |
+| 400 | Bean Validation failure, or a malformed body |
+| 401 | No session, or an expired one |
 | 403 | Authenticated, but the map belongs to someone else |
 | 404 | No such resource — also returned instead of 403 where existence is itself sensitive |
 | 409 | Conflict, e.g. reordering against a parent that was deleted concurrently |
 | 422 | Well-formed and valid, but rejected by a domain rule |
-| 429 | Rate limit — AI endpoints, per user |
 
 **403 versus 404.** Another user's map returns 404. A 403 would confirm the map exists,
 which is a small enumeration oracle. Within your own data, 403 is used honestly.
@@ -85,16 +91,20 @@ can see current state.
 the list has one card. `parentId` differing from the current parent is a cross-parent
 move and is supported in the same call.
 
-Response is the updated story, including its new rank. See [`ranking.md`](ranking.md).
+The same shape moves epics (`parentId` is the map), features (the epic) and iterations
+(the map). Response is the updated item, including its new rank. See
+[`ranking.md`](ranking.md).
 
 ## Validation
 
-zod schemas live in `shared/` and are imported by both the API and the client. One
-definition produces the runtime validation, the TypeScript types, and the OpenAPI document.
+Request bodies are Java records with Jakarta Bean Validation annotations, checked by
+`@Valid` at the controller boundary. A failure never reaches the service.
 
-A `ZodValidationPipe` parses every request body at the controller boundary. The client
-parses every response with the same schema — so a server that starts returning a different
-shape produces a caught error at the boundary, not `undefined` three components deep.
+The constraints travel with the contract: springdoc writes `@NotBlank`, `@Size` and `@Min`
+into the OpenAPI document as `required`, `maxLength` and `minimum`, and the client's form
+validators are written against those same numbers. The client also parses responses with
+schemas generated from the document, so a server that starts returning a different shape
+produces a caught error at the boundary, not `undefined` three components deep.
 
 ## Conventions
 
@@ -104,18 +114,17 @@ shape produces a caught error at the boundary, not `undefined` three components 
 - **Timestamps** — ISO-8601 with `Z`, always UTC.
 - **Partial updates** — `PATCH` with only changed fields. `PUT` is not used.
 - **Idempotency** — `DELETE` on an already-deleted resource returns 204.
-- **AI endpoints** are rate-limited per user and capped on spend before the request ever
-  reaches the AI service.
 
 ## Endpoint groups
 
 | Group | Path | Auth |
 |---|---|---|
-| Auth | `/auth/**` | none |
+| Sign-in | `/oauth2/**`, `/login/**`, `/logout` | none |
+| Current user | `/me` | user |
 | Maps | `/maps` | user |
+| Board | `/maps/{id}/board` — the whole map in one response | user |
 | Epics / features / stories | `/epics`, `/features`, `/stories` | user |
 | Reordering | `/{type}/{id}/position` | user |
-| Personas / releases | `/maps/{id}/personas`, `/releases` | user |
+| Roles / iterations | `/maps/{id}/roles`, `/maps/{id}/iterations` | user |
 | Sharing | `/maps/{id}/share` | user |
 | Public map view | `/public/m/{token}` | share token |
-| AI | `/ai/**` | user, rate-limited, SSE |

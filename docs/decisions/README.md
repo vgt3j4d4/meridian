@@ -12,7 +12,12 @@ more than the absence of the mistake.
 |---|---|---|
 | [0001](0001-record-architecture-decisions.md) | Record architecture decisions | Accepted |
 | [0002](0002-fractional-indexing-over-integer-positions.md) | Fractional indexing over integer positions | Accepted |
-| [0003](0003-separate-service-for-ai-features.md) | A separate service for the AI features | Accepted |
-| [0004](0004-tanstack-query-and-zustand-not-one-store.md) | TanStack Query and Zustand, not one store | Accepted |
-| [0005](0005-drizzle-over-prisma.md) | Drizzle over Prisma | Accepted |
+| [0003](0003-separate-service-for-ai-features.md) | A separate service for the AI features | Superseded by 0008 |
+| [0004](0004-tanstack-query-and-zustand-not-one-store.md) | TanStack Query and Zustand, not one store | Superseded by 0010 |
+| [0005](0005-drizzle-over-prisma.md) | Drizzle over Prisma | Superseded by 0011 |
 | [0006](0006-two-branch-model-develop-and-main.md) | Two-branch model: `develop` and `main` | Accepted |
+| [0007](0007-angular-and-spring-boot.md) | Angular and Spring Boot, not React and NestJS | Accepted |
+| [0008](0008-ai-features-out-of-scope.md) | The AI features are out of scope | Accepted |
+| [0009](0009-openapi-as-the-shared-contract.md) | OpenAPI as the shared contract | Accepted |
+| [0010](0010-ngrx-signalstore-for-board-state.md) | NgRx SignalStore for board state | Accepted |
+| [0011](0011-jpa-for-crud-jdbcclient-for-ranking.md) | Spring Data JPA for CRUD, `JdbcClient` for ranking | Accepted |

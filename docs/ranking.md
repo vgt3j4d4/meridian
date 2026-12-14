@@ -101,7 +101,7 @@ crossed, not on a schedule.
 ## Testing
 
 The property that matters is an invariant, not an example, so the tests are
-property-based:
+property-based, written with jqwik:
 
 - For any `a < b`, `a < generateKeyBetween(a, b) < b`
 - Boundaries: `generateKeyBetween(null, b)` prepends, `generateKeyBetween(a, null)` appends,

@@ -4,83 +4,85 @@
 
 | Tool | Version | Notes |
 |---|---|---|
-| Node | 22 LTS | |
-| Python | 3.13 | Only needed for the AI service |
+| JDK | 25 | Any distribution. Homebrew's `openjdk@25` is keg-only — point `JAVA_HOME` at it |
+| Node | 24 LTS | `nvm use` reads `.nvmrc`. Angular 22 does not run on Node 23 |
 | Docker | any recent | PostgreSQL and Testcontainers |
+
+Maven is not a prerequisite: `api/mvnw` downloads the pinned version.
 
 ## Running locally
 
 ```bash
-docker compose up -d              # PostgreSQL on :5432
-npm --prefix api run db:migrate
-npm --prefix api run db:seed
-npm --prefix api run start:dev    # API on :3000
-npm --prefix web run dev          # Vite on :5173, proxied to :3000
+docker compose up -d                  # PostgreSQL on :5432
+(cd api && ./mvnw spring-boot:run)    # API on :8080 — Flyway migrates on boot
+npm --prefix web start                # ng serve on :4200, /api proxied to :8080
 ```
 
-The seed script creates a demo user and a populated story map, so the board has something
-on it the moment it boots.
+Open `http://localhost:4200`. The proxy means the browser sees one origin, as it does in
+production, so the session cookie behaves the same way in both.
 
-The AI service is optional and the board works without it:
-
-```bash
-uv sync --project ai
-uv run --project ai fastapi dev ai/main.py     # :8000
-```
+The `dev` profile, active by default locally, adds a repeatable Flyway seed with a demo user
+and a populated story map, so the board has something on it the moment it boots.
 
 ## Configuration
 
-Local defaults are committed — they point at a throwaway container. Secrets are read from
-the environment and have no committed default:
+Local defaults are committed in `application-dev.yml` — they point at a throwaway
+container. Secrets are read from the environment and have no committed default:
 
 | Variable | Purpose |
 |---|---|
-| `JWT_SECRET` | Signing key |
-| `GITHUB_CLIENT_ID` / `_SECRET` | OAuth app credentials |
-| `ANTHROPIC_API_KEY` | Read by the AI service only — never by `api/` or `web/` |
-| `AI_SERVICE_URL` | Where Nest proxies AI requests |
+| `GITHUB_CLIENT_ID` / `GITHUB_CLIENT_SECRET` | OAuth app credentials |
+| `DATABASE_URL`, `DATABASE_USERNAME`, `DATABASE_PASSWORD` | Production only; local uses the compose defaults |
 
-`.env` is gitignored. `.env.example` documents the shape.
-
-**The Anthropic key lives in exactly one place.** The browser never holds it, and neither
-does the Nest service — Nest proxies to the AI service, which is the only process that
-talks to the Claude API.
+Spring Boot reads `api/.env` through `spring.config.import=optional:file:.env[.properties]`.
+`.env` is gitignored; `.env.example` documents the shape.
 
 ## Tests
 
 ```bash
-npm --prefix api test          # unit — Vitest
-npm --prefix api run test:e2e  # integration, real Postgres via Testcontainers
-npm --prefix web test          # unit — Vitest + Testing Library
+(cd api && ./mvnw test)        # unit — JUnit, Mockito, jqwik
+(cd api && ./mvnw verify)      # unit + integration, real Postgres via Testcontainers
+npm --prefix web test          # unit — Vitest
 npm --prefix web run e2e       # Playwright
-pytest ai/                     # AI service
 ```
 
-Integration tests run against real PostgreSQL through Testcontainers. There is no SQLite
-fallback: the schema depends on `gen_random_uuid()`, `TIMESTAMPTZ` semantics and index
-behaviour that SQLite does not share, and a suite green against a database you do not
-deploy tells you nothing about the one you do.
+Integration tests run against real PostgreSQL through Testcontainers, wired with
+`@ServiceConnection`. There is no H2 fallback: the schema depends on `gen_random_uuid()`,
+`TIMESTAMPTZ` semantics, text collation for rank ordering, and index behaviour that H2 does
+not share, and a suite green against a database you do not deploy tells you nothing about
+the one you do.
 
-**The ranking tests are property-based**, not example-based. The thing being asserted is an
-invariant — for any `a < b`, the generated key sorts strictly between them — and examples
-cannot express that. See [`ranking.md`](ranking.md).
-
-**AI features have their own eval suite** ([#56](https://github.com/vgt3j4d4/meridian/issues/56)),
-separate from `pytest`. Deterministic assertions where behaviour is checkable, an
-LLM-as-judge rubric where it is not. It gates CI on regression, because a prompt change
-that degrades output quality produces no stack trace and no failing unit test.
+**The ranking tests are property-based**, with jqwik, not example-based. The thing being
+asserted is an invariant — for any `a < b`, the generated key sorts strictly between them —
+and examples cannot express that. See [`ranking.md`](ranking.md).
 
 ## Database changes
 
-Edit the Drizzle schema, then generate:
+Write a new migration, then restart the API — Flyway applies it on boot:
 
-```bash
-npm --prefix api run db:generate    # writes a new migration
-npm --prefix api run db:migrate
+```
+api/src/main/resources/db/migration/V7__story_acceptance_criteria.sql
 ```
 
-Commit the generated migration. Never edit an applied one — correct it with a new
-migration, because the alternative is environments whose history has silently diverged.
+Then change the entity to match. Hibernate runs with `ddl-auto=validate`, so an entity that
+disagrees with the schema fails at startup rather than at the first query that touches it.
+
+Never edit an applied migration — correct it with a new one. Flyway checksums applied files
+and refuses to boot if one has changed, which is the point.
+
+## The API contract
+
+The OpenAPI document is generated from the code and committed, and the Angular client is
+generated from the document. After changing a controller or a request/response record:
+
+```bash
+(cd api && ./mvnw verify)            # an integration test writes api/openapi.json
+npm --prefix web run generate:api    # orval regenerates web/src/app/api/
+```
+
+Commit both. CI runs the same two steps and fails if either produces a diff, so a contract
+change cannot land without the client that matches it. See
+[ADR 0009](decisions/0009-openapi-as-the-shared-contract.md).
 
 ## Storybook and MSW
 
@@ -94,12 +96,12 @@ mocks, two consumers.
 
 ## Debugging
 
-Every request carries a correlation ID — in the `x-request-id` response header, in every
-pino line the request produced, and in the `requestId` field of any error body.
+Every request carries a correlation ID — in the `X-Request-Id` response header, in the MDC
+of every log line the request produced, and in the `requestId` field of any error body.
+
+Locally the console log is human-readable. The `prod` profile switches it to structured
+JSON (`logging.structured.format.console=ecs`), where something is parsing it:
 
 ```bash
-docker compose logs api | grep 3f9c1a2e
+fly logs | grep 3f9c1a2e
 ```
-
-pino output is JSON. Pipe it through `pino-pretty` locally; leave it as JSON in production
-where something is parsing it.

@@ -1,17 +1,11 @@
-# Node
+# Node / Angular
 node_modules/
 dist/
-build/
 *.tsbuildinfo
-.vite/
+.angular/
 
-# Python
-__pycache__/
-*.py[cod]
-.venv/
-.mypy_cache/
-.pytest_cache/
-.ruff_cache/
+# Java / Maven
+target/
 
 # Environment — never commit secrets
 .env
