@@ -27,6 +27,13 @@ contract and the client generated from it, the layering, Bean Validation, the RF
 error shape and correlation-ID logging. Everything after inherits those. Retrofitting an
 error contract across twenty endpoints is work that never actually gets done.
 
+**Each feature brings its own slice.** M2 builds the core — maps, epics, features and
+stories — and nothing else. A feature that arrives later owns all of itself: its migration,
+its endpoints and their ownership checks, its part of the board response, of `BoardStore`,
+of the dev seed and of a duplicated map, its toolbar buttons and its drag behaviour. Issues
+link back to the earlier work they extend; an earlier issue does not list what later ones
+will add to it.
+
 **Render before you drag.** M3 puts real data on screen with no interaction beyond CRUD.
 Building drag-and-drop against a board that cannot yet display a map means debugging two
 things at once and knowing which is broken only by luck.

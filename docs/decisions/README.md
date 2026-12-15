@@ -6,7 +6,9 @@ it is not a decision and it does not belong here.
 Format: [MADR](https://adr.github.io/madr/), lightly trimmed. Numbered sequentially, never
 renumbered, never deleted. A decision that turns out to be wrong gets a new record that
 supersedes it — the old one stays, because the reasoning that led to a mistake is worth
-more than the absence of the mistake.
+more than the absence of the mistake. A fact that changes under a decision that still
+stands — a renamed entity, a grown schema — goes in a dated `## Since` section at the end
+of the record, as in 0010 and 0011; the accepted text is not edited.
 
 | # | Decision | Status |
 |---|---|---|

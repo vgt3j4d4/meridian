@@ -139,8 +139,10 @@ The feature comes back with every story, scenario and persona link it had, in it
 position — its rank never changed.
 
 - **Filtering.** Entities carry Hibernate's `@SoftDelete(strategy = TIMESTAMP)`, so JPA
-  queries skip deleted rows by themselves. Hand-written `JdbcClient` SQL — ranking, step
+  queries skip deleted rows by themselves. Hand-written `JdbcClient` SQL — reordering, step
   suggestions — must say `deleted_at IS NULL` itself, and has a test that proves it does.
+  The rebalance is the exception: it rewrites deleted siblings too, so a restored card
+  lands between its old neighbours ([ranking](ranking.md#rebalancing)).
 - **A deleted iteration** leaves its stories pointing at it; the board shows them as
   Unplanned until the iteration is restored.
 - **A deleted persona** keeps its links; its dots disappear from the notes and come back
