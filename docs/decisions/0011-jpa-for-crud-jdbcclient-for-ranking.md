@@ -1,6 +1,7 @@
 # 0011 — Spring Data JPA for CRUD, `JdbcClient` for ranking
 
-**Status:** Accepted · 2026-12-14 · Supersedes [0005](0005-drizzle-over-prisma.md)
+**Status:** Accepted · 2026-12-14 · Supersedes [0005](0005-drizzle-over-prisma.md) · Extended
+by [0014](0014-soft-delete-for-undo.md)
 
 ## Context
 
@@ -66,3 +67,17 @@ reads the entity back in the same context.
 **Interview note.** "Why not jOOQ" is the question this invites. The answer is build-time
 code generation against a live database for three queries — not that jOOQ is worse. For a
 codebase where most of the SQL matters, it would be the better choice.
+
+## Since
+
+*Added 2026-12-15. The decision stands; the text above is as it was accepted.*
+
+- **Ten tables, not seven.** Personas with their link to stories, and Gherkin scenarios
+  with their steps, came with the board design. More CRUD only makes the case for JPA
+  stronger.
+- **`JdbcClient` does two jobs that are not ranking.** Restoring a soft-deleted row
+  ([0014](0014-soft-delete-for-undo.md)), because Hibernate will not load one, and the
+  step-suggestion query ([data model](../data-model.md#scenarios)). So the review rule
+  becomes: `rank` is written only through `JdbcClient` in `ranking`, and `JdbcClient`
+  elsewhere needs a reason JPA cannot meet. Hand-written SQL must also filter
+  `deleted_at IS NULL` itself, which JPA does unprompted.
