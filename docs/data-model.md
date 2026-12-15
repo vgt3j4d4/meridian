@@ -6,12 +6,16 @@
 User ──▶ Map                "Checkout redesign"
           ├─ Epic           (title, rank)
           │    └─ Feature   (title, rank)
-          │         └─ Story (title, description, points, role, iteration, rank)
-          ├─ Role           (name, description, colour)
-          └─ Iteration      (name, rank)          swimlanes across the board
+          │         └─ Story (title, description, points, iteration, rank)
+          │              ├─ personas      several, through story_persona
+          │              └─ Scenario      (name, position)
+          │                   └─ Step     (keyword, kind, text, position)
+          ├─ Persona        (name, description, colour)
+          └─ Iteration      (name, rank)          lanes across the stories
 ```
 
-Four levels, each ordered among its siblings by `rank`. Everything hangs off `map`, and
+Four levels, each ordered among its siblings by `rank`, and beneath stories their Gherkin
+scenarios, ordered by a plain position ([why](#scenarios)). Everything hangs off `map`, and
 every map has exactly one owner — so the ownership check is one join, not a per-feature
 judgement call.
 
@@ -53,11 +57,11 @@ story (
   title        TEXT NOT NULL,
   description  TEXT,
   points       SMALLINT,
-  role_id      UUID REFERENCES role ON DELETE SET NULL,
-  iteration_id UUID REFERENCES iteration ON DELETE SET NULL,
+  iteration_id UUID REFERENCES iteration ON DELETE SET NULL,   -- NULL: Unplanned
   rank         TEXT COLLATE "C" NOT NULL,
   created_at   TIMESTAMPTZ NOT NULL DEFAULT now(),
-  updated_at   TIMESTAMPTZ NOT NULL DEFAULT now()
+  updated_at   TIMESTAMPTZ NOT NULL DEFAULT now(),
+  deleted_at   TIMESTAMPTZ                                  -- NULL while live
 )
 ```
 
@@ -74,9 +78,9 @@ entity is first persisted or loaded, so a create is one `INSERT`.
 at all. A `CHECK` constraint encoding one estimation religion would be wrong for most
 users of the tool.
 
-**Role and iteration are `SET NULL` on delete**, not `CASCADE`. Deleting a role must
-never delete the stories assigned to it — that is a destructive surprise, and the recovery
-is restoring from a backup.
+**Iteration is `SET NULL` on delete**, not `CASCADE`. Deleting an iteration must never
+delete the stories planned in it — that is a destructive surprise, and the recovery is
+restoring from a backup. A story with no iteration sits in the Unplanned lane.
 
 **Everything below a map is `CASCADE`.** Deleting a map deletes its epics, their features,
 and their stories. That one *is* what the user means.
@@ -84,6 +88,9 @@ and their stories. That one *is* what the user means.
 The database does the cascading, not JPA. The mappings carry no `CascadeType.REMOVE`;
 deleting a map is one `DELETE`, and PostgreSQL removes the rows beneath it. A JPA cascade
 would load every story into memory to delete them one by one.
+
+These rules apply when rows are really removed: when a map is deleted, or if deleted rows
+are ever purged. Deleting from the board only marks a row — see below.
 
 ## Cross-parent moves
 
@@ -98,6 +105,132 @@ One row, one statement, one transaction — written with `JdbcClient`, not throu
 entity, so that it stays exactly this statement. The old parent is not touched — nothing about it
 changes, because no sibling's rank depends on any other sibling's rank. This is the
 property that makes the whole approach worth the trouble.
+
+Iterations are lanes on the same board
+([#36](https://github.com/vgt3j4d4/meridian/issues/36)), so a drop can also change the
+lane. `iteration_id` is written in the same statement:
+
+```sql
+UPDATE story SET feature_id = :featureId, iteration_id = :iterationId, rank = :rank,
+                 updated_at = now()
+WHERE id = :id;
+```
+
+A story's rank only has to be right among the stories that share its feature and its lane:
+the board orders each feature's column by lane first, then by rank.
+
+## Deleting, and undoing it
+
+```sql
+deleted_at TIMESTAMPTZ   -- on epic, feature, story, persona and iteration; NULL while live
+```
+
+Every board action can be undone ([#64](https://github.com/vgt3j4d4/meridian/issues/64)),
+deletes included, so a delete from the board sets `deleted_at` on one row instead of
+removing anything ([ADR 0014](decisions/0014-soft-delete-for-undo.md)). Nothing beneath it
+is touched: the board is assembled top down from live rows, so the stories of a deleted
+feature simply never appear. Undo is one statement:
+
+```sql
+UPDATE feature SET deleted_at = NULL, updated_at = now() WHERE id = :id;
+```
+
+The feature comes back with every story, scenario and persona link it had, in its old
+position — its rank never changed.
+
+- **Filtering.** Entities carry Hibernate's `@SoftDelete(strategy = TIMESTAMP)`, so JPA
+  queries skip deleted rows by themselves. Hand-written `JdbcClient` SQL — ranking, step
+  suggestions — must say `deleted_at IS NULL` itself, and has a test that proves it does.
+- **A deleted iteration** leaves its stories pointing at it; the board shows them as
+  Unplanned until the iteration is restored.
+- **A deleted persona** keeps its links; its dots disappear from the notes and come back
+  with it.
+- **Maps are really deleted**, behind a confirmation dialog, and cascade as above.
+- **Nothing purges deleted rows yet.** At hobby scale they cost nothing.
+
+## Personas
+
+```sql
+persona (
+  id          UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  map_id      UUID NOT NULL REFERENCES map ON DELETE CASCADE,
+  name        TEXT NOT NULL,
+  description TEXT,
+  colour      TEXT NOT NULL,
+  created_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
+  updated_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
+  deleted_at  TIMESTAMPTZ
+)
+
+story_persona (
+  story_id   UUID NOT NULL REFERENCES story ON DELETE CASCADE,
+  persona_id UUID NOT NULL REFERENCES persona ON DELETE CASCADE,
+  PRIMARY KEY (story_id, persona_id)
+)
+```
+
+Who a story is for. A story can serve several personas, so the link is a join table rather
+than a column — and not an array of ids, which the database could not check against
+`persona`. A second index on `story_persona (persona_id)` makes filtering the board by
+persona an index lookup; the primary key already covers the other direction.
+
+## Scenarios
+
+```sql
+scenario (
+  id        UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  story_id  UUID NOT NULL REFERENCES story ON DELETE CASCADE,
+  position  SMALLINT NOT NULL,
+  name      TEXT NOT NULL
+)
+
+scenario_step (
+  scenario_id UUID NOT NULL REFERENCES scenario ON DELETE CASCADE,
+  position    SMALLINT NOT NULL,
+  keyword     TEXT NOT NULL CHECK (keyword IN ('GIVEN', 'WHEN', 'THEN', 'AND', 'BUT')),
+  kind        TEXT NOT NULL CHECK (kind IN ('GIVEN', 'WHEN', 'THEN')),
+  text        TEXT NOT NULL,
+  PRIMARY KEY (scenario_id, position)
+)
+```
+
+Acceptance scenarios in Gherkin, edited in the story's flashcard
+([#66](https://github.com/vgt3j4d4/meridian/issues/66)).
+
+**A plain integer `position`, not a `rank`.** A story's scenarios are saved as a set: the
+flashcard sends all of them, and the service replaces the old set in one transaction. No
+step is ever moved on its own, so there is no single-row write for fractional indexing to
+protect, and a story has a few dozen steps at most. Fractional indexing earns its
+complexity only where one row moves while its siblings stay put.
+
+**`keyword` is what the user picked; `kind` is what it means.** And and But continue the
+step above them, so they take its kind: an And under a Given is a Given. The service
+computes `kind` on every save — it is rewriting the whole scenario anyway — and rejects a
+scenario whose first step is And or But (422). Storing it turns step suggestions into a
+filter instead of a window function over each scenario.
+
+**Steps are copied text.** Picking a suggestion copies its words; there is no shared step
+table, and two scenarios with the same step hold two rows. Editing one never changes
+another. Suggestions group by text
+([#67](https://github.com/vgt3j4d4/meridian/issues/67)):
+
+```sql
+SELECT st.text, count(*) AS uses
+FROM scenario_step st
+JOIN scenario sc ON sc.id = st.scenario_id
+JOIN story s     ON s.id = sc.story_id   AND s.deleted_at IS NULL
+JOIN feature f   ON f.id = s.feature_id  AND f.deleted_at IS NULL
+JOIN epic e      ON e.id = f.epic_id     AND e.deleted_at IS NULL
+WHERE e.map_id = :mapId
+  AND st.kind = :kind
+  AND st.text ILIKE '%' || :q || '%'      -- :q has % and _ escaped before binding
+GROUP BY st.text
+ORDER BY uses DESC, st.text
+LIMIT :limit;
+```
+
+A map holds hundreds of steps, not millions, so this scans one map's rows and needs no text
+index. `pg_trgm` is the escape hatch if that ever changes.
 
 ## Sharing
 

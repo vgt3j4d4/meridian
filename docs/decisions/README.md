@@ -22,3 +22,5 @@ more than the absence of the mistake.
 | [0010](0010-ngrx-signalstore-for-board-state.md) | NgRx SignalStore for board state | Accepted |
 | [0011](0011-jpa-for-crud-jdbcclient-for-ranking.md) | Spring Data JPA for CRUD, `JdbcClient` for ranking | Accepted |
 | [0012](0012-cloud-run-and-neon-for-hosting.md) | Cloud Run and Neon for hosting | Accepted |
+| [0013](0013-tailwind-alongside-angular-material.md) | Tailwind CSS alongside Angular Material | Accepted |
+| [0014](0014-soft-delete-for-undo.md) | Deleting marks a row; undo clears the mark | Accepted |

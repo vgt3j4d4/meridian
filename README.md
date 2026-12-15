@@ -4,8 +4,9 @@ Visual user story mapping — epics, features and stories on a drag-and-drop gri
 
 A story map is a two-dimensional picture of a product: epics across the top, features
 beneath them, stories stacked below in priority order, and iterations slicing across the
-whole board. Meridian is that picture, in the browser, with the cards rearrangeable by
-drag, keyboard, or both. Stories carry the role they serve and the iteration they ship in.
+whole board. Meridian is that picture in the browser — a whiteboard of sticky notes,
+rearrangeable by drag, keyboard, or both, where every change can be undone. Stories carry
+the personas they serve, the iteration they ship in, and acceptance scenarios in Gherkin.
 HTML and CSS grid, not canvas — so every card is a real focusable element and the whole
 board works with a screen reader.
 
@@ -32,7 +33,7 @@ The full explanation, including what breaks and how it is repaired, is in
 | Layer | Choice |
 |---|---|
 | Frontend | Angular 22 — standalone components, signals, zoneless |
-| UI | Angular Material (M3 theming), SCSS, CSS grid for the board |
+| UI | Angular Material (M3 theming) for controls, Tailwind CSS v4 for everything else, CSS grid for the board |
 | Board state | NgRx SignalStore |
 | Routing | Angular Router |
 | Forms | Typed reactive forms |

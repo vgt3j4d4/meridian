@@ -33,8 +33,8 @@ in production.
 
 ## Packages in the API
 
-Package-by-feature: `map`, `epic`, `feature`, `story`, `role`, `iteration`, `ranking`,
-`auth`, `sharing`. Each holds its own controller, service and repository.
+Package-by-feature: `map`, `epic`, `feature`, `story`, `persona`, `scenario`, `iteration`,
+`ranking`, `auth`, `sharing`. Each holds its own controller, service and repository.
 
 | Layer | Knows about | Never knows about |
 |---|---|---|
@@ -51,7 +51,9 @@ server is a compile error in the client, not `undefined` three components deep.
 CRUD goes through Spring Data JPA. The reorder and rebalance paths do not — they are a
 single `UPDATE` and a batched rewrite respectively, written with `JdbcClient` so the SQL
 that matters most is the SQL that is read
-([ADR 0011](decisions/0011-jpa-for-crud-jdbcclient-for-ranking.md)).
+([ADR 0011](decisions/0011-jpa-for-crud-jdbcclient-for-ranking.md)). Restoring a deleted
+item is a `JdbcClient` statement too, because Hibernate will not load a soft-deleted
+entity ([ADR 0014](decisions/0014-soft-delete-for-undo.md)).
 
 ## State ownership on the client
 
@@ -60,7 +62,7 @@ The distinction the frontend is organised around is still **who owns the truth.*
 | | Server state | Client state |
 |---|---|---|
 | Owner | PostgreSQL | The browser tab |
-| Examples | Maps, epics, features, stories, roles, iterations, ranks | Selection, open dialogs, drag-in-flight, undo stack |
+| Examples | Maps, epics, features, stories, personas, scenarios, iterations, ranks | Selection, open dialogs, drag-in-flight, undo stack |
 | Can go stale | Yes — someone else can change it | No — nobody else can observe it |
 | Held in | `BoardStore` (NgRx SignalStore) | Component signals, or a small signal service when shared |
 
@@ -86,6 +88,21 @@ on settle         reload, converge on the server's answer
 
 The snapshot-and-restore is the whole mechanism. Without it, a failed reorder leaves the
 board showing an order the database does not have.
+
+### Undo and redo
+
+Every `BoardStore` method records its inverse on a stack held in the tab
+([#64](https://github.com/vgt3j4d4/meridian/issues/64)): a move records the card's old
+neighbours, a rename the old title, a delete a restore. Undo replays the inverse through the
+same store methods, so it is optimistic and rolls back on failure like any other change.
+
+Delete is the case that shaped the server: it only marks the row, so its inverse is one
+`UPDATE` rather than rebuilding a subtree from the client
+([ADR 0014](decisions/0014-soft-delete-for-undo.md)). That is also why deleting from the
+board needs no confirmation dialog — it offers Undo instead.
+
+The stack is gone after a reload. Going back further than this session is what versions
+are for (M9).
 
 ## Request flow
 

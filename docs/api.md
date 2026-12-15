@@ -96,6 +96,70 @@ The same shape moves epics (`parentId` is the map), features (the epic) and iter
 (the map). Response is the updated item, including its new rank. See
 [`ranking.md`](ranking.md).
 
+For a story the body also carries `iterationId` — the lane the card was dropped in, `null`
+for Unplanned. It is always sent, so a drop across lanes and features at once is still one
+call and one row ([data model](data-model.md#cross-parent-moves)).
+
+## Deleting and restoring
+
+```http
+DELETE /api/v1/stories/{id}           → 204, the story is marked deleted
+POST   /api/v1/stories/{id}/restore   → 200, the restored story
+```
+
+The same pair exists for epics, features, personas and iterations. A delete only marks the
+row ([ADR 0014](decisions/0014-soft-delete-for-undo.md)); everything beneath it disappears
+from the board with it and comes back with it. There is no confirmation step — the client
+deletes at once and offers Undo, and Undo calls `restore`.
+
+A deleted item answers 404 to everything except `restore`. Restoring a live item is a
+no-op that returns it. Restoring an item whose parent is still deleted is a 409; undo
+restores in reverse order, so that only happens if two tabs disagree.
+
+Maps are the exception: `DELETE /api/v1/maps/{id}` removes the map and everything in it
+for real, and the client asks first.
+
+## Story details
+
+The board response carries what a note shows: each story's `personaIds` and its
+`scenarioCount`. The rest loads when the story's flashcard opens.
+
+```http
+GET   /api/v1/stories/{id}            → the story, with its scenarios
+PATCH /api/v1/stories/{id}
+{
+  "personaIds": ["0b3e…", "77a1…"],
+  "scenarios": [
+    {
+      "name": "Pay with the only saved card",
+      "steps": [
+        { "keyword": "GIVEN", "text": "the shopper is signed in" },
+        { "keyword": "AND",   "text": "the shopper has a saved card ending 4242" },
+        { "keyword": "WHEN",  "text": "the shopper pays with the saved card" },
+        { "keyword": "THEN",  "text": "the order is placed" }
+      ]
+    }
+  ]
+}
+```
+
+Partial updates as everywhere else, with one rule for collections: `personaIds` and
+`scenarios`, when present, replace the story's whole set, in the order given. Scenarios are
+saved as a unit, which is why they are ordered by a plain position rather than a rank
+([data model](data-model.md#scenarios)). A scenario whose first step is `AND` or `BUT` is a
+422.
+
+**Step suggestions** — steps already written elsewhere in the map, for the autocomplete:
+
+```http
+GET /api/v1/maps/{id}/steps?kind=GIVEN&q=the%20shopper&limit=8
+→ [ { "text": "the shopper has a saved card ending 4242", "uses": 3 }, … ]
+```
+
+`kind` is what the step means, not the keyword on its row: for an And or But row the client
+sends the kind of the step it continues. Results are distinct texts from live stories, most
+used first. Picking one copies the text; nothing is shared between scenarios.
+
 ## Validation
 
 Request bodies are Java records with Jakarta Bean Validation annotations, checked by
@@ -126,6 +190,8 @@ produces a caught error at the boundary, not `undefined` three components deep.
 | Board | `/maps/{id}/board` — the whole map in one response | user |
 | Epics / features / stories | `/epics`, `/features`, `/stories` | user |
 | Reordering | `/{type}/{id}/position` | user |
-| Roles / iterations | `/maps/{id}/roles`, `/maps/{id}/iterations` | user |
+| Restoring | `/{type}/{id}/restore` | user |
+| Personas / iterations | `/maps/{id}/personas`, `/maps/{id}/iterations` | user |
+| Step suggestions | `/maps/{id}/steps` | user |
 | Sharing | `/maps/{id}/share` | user |
 | Public map view | `/public/m/{token}` | share token |

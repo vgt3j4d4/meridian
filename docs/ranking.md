@@ -93,6 +93,11 @@ background job, in one transaction.
 The invariant: **rebalancing never changes visible order.** It rewrites the keys, not the
 sequence. A user watching the board sees nothing happen.
 
+Deleted siblings are rewritten with the rest. A deleted card keeps its rank so that undo
+can put it back between the same neighbours
+([ADR 0014](decisions/0014-soft-delete-for-undo.md)); a rebalance that skipped it would
+leave its old key pointing anywhere in the new sequence.
+
 It is deliberately a background job rather than part of the reorder request. Rebalancing
 touches every sibling — exactly the write amplification fractional indexing exists to
 avoid — so it must never sit in the path of a drag. It runs rarely, when a threshold is
