@@ -21,3 +21,4 @@ more than the absence of the mistake.
 | [0009](0009-openapi-as-the-shared-contract.md) | OpenAPI as the shared contract | Accepted |
 | [0010](0010-ngrx-signalstore-for-board-state.md) | NgRx SignalStore for board state | Accepted |
 | [0011](0011-jpa-for-crud-jdbcclient-for-ranking.md) | Spring Data JPA for CRUD, `JdbcClient` for ranking | Accepted |
+| [0012](0012-cloud-run-and-neon-for-hosting.md) | Cloud Run and Neon for hosting | Accepted |
