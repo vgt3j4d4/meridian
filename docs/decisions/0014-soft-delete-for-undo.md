@@ -1,6 +1,6 @@
 # 0014 — Deleting marks a row; undo clears the mark
 
-**Status:** Accepted · 2026-12-14
+**Status:** Accepted · 2026-12-14 · Extends [0011](0011-jpa-for-crud-jdbcclient-for-ranking.md)
 
 ## Context
 
