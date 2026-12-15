@@ -5,7 +5,7 @@
 | Tool | Version | Notes |
 |---|---|---|
 | JDK | 25 | Any distribution. Homebrew's `openjdk@25` is keg-only — point `JAVA_HOME` at it |
-| Node | 24 LTS | `nvm use` reads `.nvmrc`. Angular 22 does not run on Node 23 |
+| Node | 26 LTS | `nvm use` reads `.nvmrc`. If you stay on 24, Angular 22 needs 24.15 or later |
 | Docker | any recent | PostgreSQL and Testcontainers |
 
 Maven is not a prerequisite: `api/mvnw` downloads the pinned version.
@@ -61,7 +61,7 @@ and examples cannot express that. See [`ranking.md`](ranking.md).
 Write a new migration, then restart the API — Flyway applies it on boot:
 
 ```
-api/src/main/resources/db/migration/V7__story_acceptance_criteria.sql
+api/src/main/resources/db/migration/V7__story_scenarios.sql
 ```
 
 Then change the entity to match. Hibernate runs with `ddl-auto=validate`, so an entity that

@@ -69,14 +69,15 @@ fixes #26
 
 ## Pull requests
 
-Every change goes through a PR, including your own. The checklist:
+Every change goes through a PR, including your own. The template asks for the issue it
+closes (`Fixes #<id>`) and for this checklist:
 
 - [ ] CI is green — build, tests, lint
-- [ ] New behaviour has a test that fails without the change
+- [ ] New behaviour has a test that fails without this change
 - [ ] Public API changes are in the committed `api/openapi.json` and the regenerated client
-- [ ] Schema changes ship as a new Flyway migration, never as an edit to an applied one
+- [ ] Schema changes ship as a new Flyway migration, not an edit to an applied one
 - [ ] A decision with a real alternative got an ADR in `docs/decisions/`
-- [ ] The issue is linked with `fixes #<id>`
+- [ ] Docs that this change makes wrong have been updated
 
 Squash-merge. The PR title becomes the commit message, so write it as one.
 

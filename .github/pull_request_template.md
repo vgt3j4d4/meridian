@@ -2,7 +2,7 @@
 
 <!-- What changes, and what problem it solves. Link the issue. -->
 
-Closes #
+Fixes #
 
 ## Checklist
 

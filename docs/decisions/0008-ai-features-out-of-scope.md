@@ -50,3 +50,12 @@ nobody builds, and it goes with the rest. That loss is the main reason to revisi
 
 **Revisit** after M7 ships. If the AI features return, it is a new record, Spring AI
 in-process is the starting point, and the eval harness is built first rather than last.
+
+## Since
+
+*Added 2026-12-15. The decision stands; the text above is as it was accepted.*
+
+- **58 issues again, not 48.** The board design added seven to M3, M4 and M6 (#61–#67), and
+  versions became a milestone of their own, M9, with three more (#68–#70). M9 comes after
+  the finish line, so M7 is still the finish line and M1–M7 is still the critical path.
+  M8's number is not reused ([roadmap](../roadmap.md)).

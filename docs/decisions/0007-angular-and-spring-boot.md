@@ -72,3 +72,14 @@ cookie is same-origin and there is no CORS policy to get wrong.
 memory than a Node process: the smallest Fly.io machines are not enough, so hosting costs
 more than it would have. Startup is slower, which makes deploys and integration tests
 slower.
+
+## Since
+
+*Added 2026-12-15. The decision stands; the text above is as it was accepted.*
+
+- **Hosting costs nothing after all.** The JVM still rules out the smallest instances, but
+  the app moved from Fly.io to Cloud Run and Neon, where it sits inside the free tiers
+  ([0012](0012-cloud-run-and-neon-for-hosting.md)). What the JVM costs now is cold starts,
+  not money.
+- **Tailwind CSS joined Angular Material.** Material still draws the controls; Tailwind does
+  the board and the layout ([0013](0013-tailwind-alongside-angular-material.md)).
