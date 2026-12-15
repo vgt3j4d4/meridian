@@ -70,3 +70,10 @@ ever needs the same server data, the answer is to revisit TanStack Query, not to
 
 **Rule of thumb**, adapted from 0004: if another user could change it, it is server state,
 and server state lives in `BoardStore` or in a one-off read — never in a component signal.
+
+## Since
+
+*Added 2026-12-15. The decision stands; the text above is as it was accepted.*
+
+- **Roles became personas**, several per story. The store's collections are epics,
+  features, stories, personas and iterations.

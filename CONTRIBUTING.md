@@ -115,5 +115,6 @@ Formatting is enforced in CI, not in review. Run the formatter and move on.
 ## Documentation
 
 Docs live next to the code and change with it. If a PR makes
-[`docs/architecture.md`](docs/architecture.md) or
-[`docs/data-model.md`](docs/data-model.md) wrong, fixing them is part of that PR.
+[`docs/architecture.md`](docs/architecture.md), [`docs/api.md`](docs/api.md) or
+[`docs/data-model.md`](docs/data-model.md) wrong or incomplete — a new endpoint, table or
+rule — updating them is part of that PR.

@@ -66,7 +66,7 @@ hand.
 |---|---|
 | 400 | Bean Validation failure, or a malformed body |
 | 401 | No session, or an expired one |
-| 403 | Authenticated, but the map belongs to someone else |
+| 403 | Authenticated, but not allowed — e.g. a write without a valid CSRF token |
 | 404 | No such resource — also returned instead of 403 where existence is itself sensitive |
 | 409 | Conflict, e.g. reordering against a parent that was deleted concurrently |
 | 422 | Well-formed and valid, but rejected by a domain rule |
@@ -112,12 +112,13 @@ row ([ADR 0014](decisions/0014-soft-delete-for-undo.md)); everything beneath it 
 from the board with it and comes back with it. There is no confirmation step — the client
 deletes at once and offers Undo, and Undo calls `restore`.
 
-A deleted item answers 404 to everything except `restore`. Restoring a live item is a
-no-op that returns it. Restoring an item whose parent is still deleted is a 409; undo
-restores in reverse order, so that only happens if two tabs disagree.
+A deleted item answers 404 to everything except `restore` and `DELETE`; deleting it again
+is a 204. Restoring a live item is a no-op that returns it. Restoring an item whose parent
+is still deleted is a 409; undo restores in reverse order, so that only happens if two tabs
+disagree.
 
 Maps are the exception: `DELETE /api/v1/maps/{id}` removes the map and everything in it
-for real, and the client asks first.
+for real, and the client asks first. Deleting it again is a 404, because nothing is left.
 
 ## Story details
 
@@ -144,7 +145,8 @@ PATCH /api/v1/stories/{id}
 ```
 
 Partial updates as everywhere else, with one rule for collections: `personaIds` and
-`scenarios`, when present, replace the story's whole set, in the order given. Scenarios are
+`scenarios`, when present, replace the story's whole set, in the order given. Links to
+deleted personas are left alone, so they come back with the persona. Scenarios are
 saved as a unit, which is why they are ordered by a plain position rather than a rank
 ([data model](data-model.md#scenarios)). A scenario whose first step is `AND` or `BUT` is a
 422.
@@ -167,9 +169,15 @@ Request bodies are Java records with Jakarta Bean Validation annotations, checke
 
 The constraints travel with the contract: springdoc writes `@NotBlank`, `@Size` and `@Min`
 into the OpenAPI document as `required`, `maxLength` and `minimum`, and the client's form
-validators are written against those same numbers. The client also parses responses with
-schemas generated from the document, so a server that starts returning a different shape
-produces a caught error at the boundary, not `undefined` three components deep.
+validators are written against those same numbers. For example, an epic, feature or story
+title is `@Size(max = 120)` and `@Pattern(regexp = ".*\\S.*")` on the record, and
+`maxLength: 120` and a `pattern` in the document. The pattern is what says "not blank",
+which `required` cannot, and `@NotNull` goes on create records only, because a `PATCH`
+leaves out the fields it does not change.
+
+The client also parses responses with schemas generated from the document, so a server
+that starts returning a different shape produces a caught error at the boundary, not
+`undefined` three components deep.
 
 ## Conventions
 
@@ -178,7 +186,9 @@ produces a caught error at the boundary, not `undefined` three components deep.
   this app is constantly.
 - **Timestamps** — ISO-8601 with `Z`, always UTC.
 - **Partial updates** — `PATCH` with only changed fields. `PUT` is not used.
-- **Idempotency** — `DELETE` on an already-deleted resource returns 204.
+- **Idempotency** — `DELETE` on an item already marked deleted returns 204; an id that is
+  not yours, or never existed, is a 404. Maps are deleted for real, so they are the
+  exception.
 
 ## Endpoint groups
 
