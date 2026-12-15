@@ -10,8 +10,9 @@ the personas they serve, the iteration they ship in, and acceptance scenarios in
 HTML and CSS grid, not canvas — so every card is a real focusable element and the whole
 board works with a screen reader.
 
-**Status: in development.** Nothing is deployed yet. See [the roadmap](docs/roadmap.md)
-for what is being built and in what order.
+**Status: designed, not yet built.** These documents describe the planned system;
+application code starts with M1, and nothing is deployed yet. See
+[the roadmap](docs/roadmap.md) for what is being built and in what order.
 
 ---
 
@@ -62,9 +63,12 @@ api/     Spring Boot service
 docs/    Architecture, data model, ranking, decision records
 ```
 
+Only `docs/` exists so far; `web/` and `api/` are scaffolded in M1.
+
 ## Getting started
 
-Requires Docker, JDK 25 and Node 24 (`nvm use` picks it up from `.nvmrc`).
+Not runnable yet — these are the commands M1 sets up. Requires Docker, JDK 25 and Node 26
+(`nvm use` picks it up from `.nvmrc`).
 
 ```bash
 docker compose up -d          # PostgreSQL
