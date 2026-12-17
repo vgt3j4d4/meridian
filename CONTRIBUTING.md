@@ -28,8 +28,10 @@ chore/7-repo-hygiene
 docs/adr-openapi-contract
 ```
 
-Both long-lived branches are protected. No direct commits to either — everything arrives
-by pull request.
+Both long-lived branches are protected by GitHub rulesets, with no bypass — the owner
+included. No direct commits to either and no force pushes: everything arrives by pull
+request. The rulesets also fix how each one merges. A PR into `develop` can only be
+squashed; a PR into `main` can only be merged with a merge commit.
 
 ## Releasing
 
@@ -40,12 +42,18 @@ formality: it is the last point at which everything going live is visible in one
 release: M4 — drag and drop with fractional ranking
 ```
 
+A release merges with a merge commit, never a squash. A squash would put a commit on
+`main` that `develop` does not have, and every later release PR would show work that is
+already live.
+
 Tag `main` after the merge (`v0.4.0`), and let the deploy fire from the tag rather than
 from the branch, so what is running is always identifiable.
 
 `main` never receives a feature branch directly. The one exception is a hotfix: branch
 from `main`, PR into `main`, then merge `main` back into `develop` immediately so the fix
-is not lost on the next release.
+is not lost on the next release. That back-merge needs a merge commit, which `develop`'s
+ruleset refuses: allow merge commits in it for that one PR, and take them away again
+after.
 
 ## Commits
 
@@ -79,7 +87,8 @@ closes (`Fixes #<id>`) and for this checklist:
 - [ ] A decision with a real alternative got an ADR in `docs/decisions/`
 - [ ] Docs that this change makes wrong have been updated
 
-Squash-merge. The PR title becomes the commit message, so write it as one.
+Squash-merge into `develop`. The PR title becomes the commit's title, so write it as one;
+the branch's commit messages become its body, `fixes #<id>` included.
 
 ## Tests
 

@@ -59,3 +59,18 @@ too long.
 **Revisit this** if the project ever gets feature flags and a real CD pipeline. At that
 point trunk-based becomes the better answer and this record should be superseded rather
 than quietly ignored.
+
+## Since
+
+*Added 2026-12-17. The decision stands; the text above is as it was accepted.*
+
+- **GitHub enforces it.** Both branches are under rulesets with no bypass, the owner
+  included: changes arrive only by pull request, and force pushes and deleting either
+  branch are refused.
+- **Each branch takes one merge method.** Feature PRs squash into `develop`, one commit
+  per issue. Releases merge into `main` with a merge commit, because a squash would leave
+  `main` with a commit `develop` lacks, and every later release PR would show work that
+  is already live.
+- **A hotfix's back-merge into `develop`** needs a merge commit too, which `develop`'s
+  ruleset refuses. The rule is relaxed for that one PR and restored after. Hotfixes are
+  rare enough that a standing exception would cost more than it saves.
