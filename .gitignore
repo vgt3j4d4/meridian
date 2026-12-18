@@ -12,6 +12,16 @@ target/
 .env.*
 !.env.example
 
+# Keys and credentials
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+# google-github-actions/auth writes these into the workspace during a deploy
+gha-creds-*.json
+
 # Test and build output
 coverage/
 test-results/
