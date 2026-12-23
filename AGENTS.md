@@ -5,8 +5,9 @@ Java 25, over PostgreSQL 17, shipped as one container. Most of how the project w
 already written down. This file says where, and adds what an agent needs that those
 documents leave out.
 
-**Status:** only `docs/` exists. `api/` arrives with #3 and `web/` with #1, and each gets
-its own `AGENTS.md` for the Spring or Angular rules that apply to one side only.
+**Status:** `api/` is scaffolded and serves nothing yet beyond health and build info. `web/`
+arrives with #1. Each side has its own `AGENTS.md` for the rules that apply to it alone:
+[api/AGENTS.md](api/AGENTS.md) now, `web/AGENTS.md` with #1.
 
 ## Before changing anything
 
@@ -32,9 +33,20 @@ its own `AGENTS.md` for the Spring or Angular rules that apply to one side only.
 
 ## Commands
 
-None yet: there is no code to build or test. The commands in
-[development.md](docs/development.md) describe what M1 sets up, and do not work today.
-The pull request that makes a command work adds it here, after running it.
+Each of these has been run. The pull request that makes another command work adds it here,
+after running it. The rest of [development.md](docs/development.md) — the web app, Docker
+Compose, the generated client — describes what M1 has still to set up.
+
+| Task | Command |
+|---|---|
+| Unit tests, no Docker | `(cd api && ./mvnw test)` |
+| Format check, unit and integration tests (needs Docker) | `(cd api && ./mvnw verify)` |
+| Fix formatting | `(cd api && ./mvnw spotless:apply)` |
+| Run the API on `:8080` | `(cd api && ./mvnw spring-boot:run)` |
+
+Running the API needs PostgreSQL on `:5432` with the credentials in
+`api/src/main/resources/application-dev.yml`. Until #4 adds Docker Compose, start one by
+hand.
 
 ## Rules no tool checks
 

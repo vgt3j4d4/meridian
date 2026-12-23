@@ -63,7 +63,7 @@ api/     Spring Boot service
 docs/    Architecture, data model, ranking, decision records
 ```
 
-Only `docs/` exists so far; `web/` and `api/` are scaffolded in M1.
+`api/` is scaffolded, with nothing in it yet beyond a health check; `web/` follows in M1.
 
 ## Getting started
 
