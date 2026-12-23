@@ -3,6 +3,8 @@ node_modules/
 dist/
 *.tsbuildinfo
 .angular/
+out-tsc/
+__screenshots__/
 
 # Java / Maven
 target/
@@ -32,8 +34,8 @@ storybook-static/
 # IDE
 .idea/
 *.iml
-.vscode/*
-!.vscode/extensions.json
+**/.vscode/*
+!**/.vscode/extensions.json
 *.swp
 
 # OS

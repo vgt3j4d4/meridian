@@ -63,17 +63,18 @@ api/     Spring Boot service
 docs/    Architecture, data model, ranking, decision records
 ```
 
-`api/` is scaffolded, with nothing in it yet beyond a health check; `web/` follows in M1.
+Both are scaffolded and nothing more: `api/` serves a health check and build info, and `web/`
+is Angular's starter page.
 
 ## Getting started
 
-Not runnable yet — these are the commands M1 sets up. Requires Docker, JDK 25 and Node 26
-(`nvm use` picks it up from `.nvmrc`).
+Requires Docker, JDK 25 and Node 26 (`nvm use` picks it up from `.nvmrc`).
 
 ```bash
 docker compose up -d --wait   # PostgreSQL on 127.0.0.1:5442
 (cd api && ./mvnw spring-boot:run)
-npm --prefix web start
+npm --prefix web ci           # first time, and after the lockfile changes
+npm --prefix web start        # http://localhost:4200
 ```
 
 Full setup is in [`docs/development.md`](docs/development.md).

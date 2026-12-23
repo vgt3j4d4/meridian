@@ -1,0 +1,7 @@
+# Prettier reads ignore files from web/ only, not the root .gitignore.
+.angular/
+dist/
+coverage/
+node_modules/
+package-lock.json
+public/

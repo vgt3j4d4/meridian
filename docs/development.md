@@ -6,6 +6,7 @@
 |---|---|---|
 | JDK | 25 | Any distribution. Homebrew's `openjdk@25` is keg-only — point `JAVA_HOME` at it |
 | Node | 26 LTS | `nvm use` reads `.nvmrc`. If you stay on 24, Angular 22 needs 24.15 or later |
+| npm | 11.21 or later | `npm install -g npm@11` if yours is older. `web/` refuses older ones, which would ignore its supply-chain settings |
 | Docker | any recent | PostgreSQL and Testcontainers |
 
 Maven is not a prerequisite: `api/mvnw` downloads the pinned version.
@@ -15,6 +16,7 @@ Maven is not a prerequisite: `api/mvnw` downloads the pinned version.
 ```bash
 docker compose up -d --wait           # PostgreSQL on 127.0.0.1:5442
 (cd api && ./mvnw spring-boot:run)    # API on :8080 — Flyway migrates on boot
+npm --prefix web ci                   # first time, and after the lockfile changes
 npm --prefix web start                # ng serve on :4200, /api proxied to :8080
 ```
 
@@ -31,6 +33,30 @@ production, so the session cookie behaves the same way in both.
 
 The `dev` profile, active by default locally, adds a repeatable Flyway seed with a demo user
 and a populated story map, so the board has something on it the moment it boots.
+
+## Dependencies
+
+`web/.npmrc` sets `min-release-age=7`, so npm resolves only versions published at least seven
+days ago ([ADR 0015](decisions/0015-release-age-window-for-npm.md)). A version newer than
+that fails with `ETARGET ... with a date before`, which is the window working, not a missing
+package. For an urgent security fix, exempt only that package for the one install, and say
+so in the pull request. Its new transitive dependencies stay inside the window; a glob such as
+`'@angular-eslint/*'` covers a family released together:
+
+```bash
+npm --prefix web install <package>@<version> --min-release-age-exclude=<package>
+```
+
+`strict-allow-scripts=true` fails an install when a dependency has an install script that
+`allowScripts` in `web/package.json` doesn't cover. Approve or deny it with
+`npm --prefix web install-scripts approve|deny <package>`, after reading the script. Every
+entry there is `false`: each of those packages ships a prebuilt binary, and the
+build works without its script.
+
+`ng add` writes exact versions, the ones its release was built with, and those can carry
+advisories that later versions fix. Turn each into a `^` range, and run
+`npm --prefix web run audit` after any dependency change. If an advisory sits in a transitive
+dependency no range can reach, `overrides` in `package.json` is the fallback.
 
 ## Configuration
 
