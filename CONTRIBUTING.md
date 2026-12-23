@@ -9,6 +9,9 @@ Every unit of work is a GitHub issue, and every issue belongs to a milestone. If
 work you are about to do is not an issue, file it first. See
 [the roadmap](docs/roadmap.md) for the milestone order.
 
+The exception is a security problem: report it privately, as [SECURITY.md](SECURITY.md)
+describes, never in a public issue.
+
 ## Branches
 
 Two long-lived branches:
