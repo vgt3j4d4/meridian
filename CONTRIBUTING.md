@@ -12,6 +12,9 @@ work you are about to do is not an issue, file it first. See
 The exception is a security problem: report it privately, as [SECURITY.md](SECURITY.md)
 describes, never in a public issue.
 
+Coding agents read [AGENTS.md](AGENTS.md) as well. It points them at these rules and the
+docs, and lists the rules that are costly to break and that no tool checks.
+
 ## Branches
 
 Two long-lived branches:
