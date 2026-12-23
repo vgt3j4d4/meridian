@@ -1,0 +1,26 @@
+# Local PostgreSQL for running the API by hand. Tests start their own through Testcontainers.
+# The project name prefixes the container, volume and network, so they never collide with
+# another project's.
+name: meridian
+
+services:
+  postgres:
+    image: postgres:17
+    environment:
+      # Must match api/src/main/resources/application-dev.yml.
+      POSTGRES_DB: meridian
+      POSTGRES_USER: meridian
+      POSTGRES_PASSWORD: meridian
+    ports:
+      # Off the default 5432 so other projects' databases can run alongside. Loopback only.
+      - "127.0.0.1:${MERIDIAN_DB_PORT:-5442}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U meridian -d meridian"]
+      interval: 2s
+      timeout: 5s
+      retries: 15
+
+volumes:
+  pgdata:

@@ -1,7 +1,7 @@
-# Local defaults. They point at a throwaway PostgreSQL container, so they are not secrets.
+# Local defaults. They point at the compose PostgreSQL (compose.yaml), so they are not secrets.
 spring:
   datasource:
-    url: jdbc:postgresql://localhost:5432/meridian
+    url: jdbc:postgresql://localhost:${MERIDIAN_DB_PORT:5442}/meridian
     username: meridian
     password: meridian
 

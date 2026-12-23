@@ -13,10 +13,19 @@ Maven is not a prerequisite: `api/mvnw` downloads the pinned version.
 ## Running locally
 
 ```bash
-docker compose up -d                  # PostgreSQL on :5432
+docker compose up -d --wait           # PostgreSQL on 127.0.0.1:5442
 (cd api && ./mvnw spring-boot:run)    # API on :8080 — Flyway migrates on boot
 npm --prefix web start                # ng serve on :4200, /api proxied to :8080
 ```
+
+`compose.yaml` runs PostgreSQL 17 alone, under the project name `meridian`, with its data
+in the `meridian_pgdata` volume. The API and the web app run on the host. `docker compose
+down` stops the database and keeps the data; `docker compose down -v` deletes it too.
+
+The database listens on host port 5442 rather than 5432, so it does not fight other
+projects' databases for the default. If 5442 is taken, pick another port and export it for
+both sides: `MERIDIAN_DB_PORT=5452 docker compose up -d --wait`, and the same variable for
+the API, in the shell or in `api/.env`. Compose does not read `api/.env`.
 
 Open `http://localhost:4200`. The proxy means the browser sees one origin, as it does in
 production, so the session cookie behaves the same way in both.
@@ -33,9 +42,10 @@ container. Secrets are read from the environment and have no committed default:
 |---|---|
 | `GITHUB_CLIENT_ID` / `GITHUB_CLIENT_SECRET` | OAuth app credentials |
 | `DATABASE_URL`, `DATABASE_USERNAME`, `DATABASE_PASSWORD` | Production only — the Neon connection; local uses the compose defaults |
+| `MERIDIAN_DB_PORT` | Local only — the compose database's host port, 5442 unless set |
 
-Spring Boot reads `api/.env` through `spring.config.import=optional:file:.env[.properties]`.
-`.env` is gitignored; `.env.example` documents the shape.
+Spring Boot reads `api/.env` through `spring.config.import=optional:file:.env[.properties]`,
+when it runs from `api/`. `.env` is gitignored; copy `api/.env.example` to start one.
 
 ## Tests
 
