@@ -5,9 +5,9 @@ Java 25, over PostgreSQL 17, shipped as one container. Most of how the project w
 already written down. This file says where, and adds what an agent needs that those
 documents leave out.
 
-**Status:** `api/` is scaffolded and serves nothing yet beyond health and build info. `web/`
-arrives with #1. Each side has its own `AGENTS.md` for the rules that apply to it alone:
-[api/AGENTS.md](api/AGENTS.md) now, `web/AGENTS.md` with #1.
+**Status:** both sides are scaffolded and nothing more. `api/` serves health and build info;
+`web/` is Angular's starter page. Each side has its own `AGENTS.md` for the rules that apply
+to it alone: [api/AGENTS.md](api/AGENTS.md) and [web/AGENTS.md](web/AGENTS.md).
 
 ## Before changing anything
 
@@ -34,8 +34,8 @@ arrives with #1. Each side has its own `AGENTS.md` for the rules that apply to i
 ## Commands
 
 Each of these has been run. The pull request that makes another command work adds it here,
-after running it. The rest of [development.md](docs/development.md) — the web app and the
-generated client — describes what M1 has still to set up.
+after running it. The rest of [development.md](docs/development.md) — the generated client,
+Storybook, Playwright — describes what is still to be set up.
 
 | Task | Command |
 |---|---|
@@ -45,6 +45,12 @@ generated client — describes what M1 has still to set up.
 | Format check, unit and integration tests (needs Docker) | `(cd api && ./mvnw verify)` |
 | Fix formatting | `(cd api && ./mvnw spotless:apply)` |
 | Run the API on `:8080` | `(cd api && ./mvnw spring-boot:run)` |
+| Install the web app's dependencies from the lockfile | `npm --prefix web ci` |
+| Run the web app on `:4200`, `/api` proxied to `:8080` | `npm --prefix web start` |
+| Web unit tests (Vitest, once without a terminal) | `npm --prefix web test` |
+| ESLint and Prettier check | `npm --prefix web run lint` |
+| Fix web formatting | `npm --prefix web run format` |
+| Production build of the web app | `npm --prefix web run build` |
 
 Running the API needs the compose PostgreSQL. Its port, and how to move it, are in
 [development.md](docs/development.md#running-locally).
@@ -103,6 +109,13 @@ are not, and breaking one costs more than a failed build.
   no extra classes.
 - `theme.scss` is the only Sass file. Material components are adjusted through Material's
   theming API, never with Tailwind's `!`.
+
+**Dependencies**
+
+- `web/.npmrc`'s 7-day release-age window stays on
+  ([ADR 0015](docs/decisions/0015-release-age-window-for-npm.md)). An install that skips it
+  says so in the pull request.
+- An `allowScripts` entry becomes `true` only after its install script has been read.
 
 **Hosting**
 

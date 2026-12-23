@@ -26,3 +26,4 @@ of the record, as in 0010 and 0011; the accepted text is not edited.
 | [0012](0012-cloud-run-and-neon-for-hosting.md) | Cloud Run and Neon for hosting | Accepted |
 | [0013](0013-tailwind-alongside-angular-material.md) | Tailwind CSS alongside Angular Material | Accepted |
 | [0014](0014-soft-delete-for-undo.md) | Deleting marks a row; undo clears the mark | Accepted |
+| [0015](0015-release-age-window-for-npm.md) | A 7-day release-age window for npm installs | Accepted |

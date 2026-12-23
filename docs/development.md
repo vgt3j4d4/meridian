@@ -15,6 +15,7 @@ Maven is not a prerequisite: `api/mvnw` downloads the pinned version.
 ```bash
 docker compose up -d --wait           # PostgreSQL on 127.0.0.1:5442
 (cd api && ./mvnw spring-boot:run)    # API on :8080 — Flyway migrates on boot
+npm --prefix web ci                   # first time, and after the lockfile changes
 npm --prefix web start                # ng serve on :4200, /api proxied to :8080
 ```
 
@@ -31,6 +32,26 @@ production, so the session cookie behaves the same way in both.
 
 The `dev` profile, active by default locally, adds a repeatable Flyway seed with a demo user
 and a populated story map, so the board has something on it the moment it boots.
+
+## Dependencies
+
+`web/.npmrc` sets `min-release-age=7`, so npm resolves only versions published at least seven
+days ago ([ADR 0015](decisions/0015-release-age-window-for-npm.md)). A version newer than
+that fails with `ETARGET ... with a date before`, which is the window working, not a missing
+package. For an urgent security fix, skip it for the one install and say so in the pull
+request:
+
+```bash
+npm --prefix web install <package>@<version> --min-release-age=0
+```
+
+npm blocks dependency install scripts unless `allowScripts` in `web/package.json` allows
+them. The packages listed there are all set to `false`: each ships a prebuilt binary, and the
+build works without its script. A new entry gets reviewed before it becomes `true`.
+
+`npm audit` after any dependency change. `ng add` pins its own dependencies exactly, to the
+versions its release was built with, and those can carry advisories newer versions have
+fixed.
 
 ## Configuration
 
