@@ -34,19 +34,20 @@ arrives with #1. Each side has its own `AGENTS.md` for the rules that apply to i
 ## Commands
 
 Each of these has been run. The pull request that makes another command work adds it here,
-after running it. The rest of [development.md](docs/development.md) — the web app, Docker
-Compose, the generated client — describes what M1 has still to set up.
+after running it. The rest of [development.md](docs/development.md) — the web app and the
+generated client — describes what M1 has still to set up.
 
 | Task | Command |
 |---|---|
+| Start PostgreSQL on `127.0.0.1:5442` | `docker compose up -d --wait` |
+| Stop it, keeping the data | `docker compose down` |
 | Unit tests, no Docker | `(cd api && ./mvnw test)` |
 | Format check, unit and integration tests (needs Docker) | `(cd api && ./mvnw verify)` |
 | Fix formatting | `(cd api && ./mvnw spotless:apply)` |
 | Run the API on `:8080` | `(cd api && ./mvnw spring-boot:run)` |
 
-Running the API needs PostgreSQL on `:5432` with the credentials in
-`api/src/main/resources/application-dev.yml`. Until #4 adds Docker Compose, start one by
-hand.
+Running the API needs the compose PostgreSQL. Its port, and how to move it, are in
+[development.md](docs/development.md#running-locally).
 
 ## Rules no tool checks
 

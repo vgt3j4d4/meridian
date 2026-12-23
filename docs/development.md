@@ -13,10 +13,18 @@ Maven is not a prerequisite: `api/mvnw` downloads the pinned version.
 ## Running locally
 
 ```bash
-docker compose up -d                  # PostgreSQL on :5432
+docker compose up -d --wait           # PostgreSQL on 127.0.0.1:5442
 (cd api && ./mvnw spring-boot:run)    # API on :8080 — Flyway migrates on boot
 npm --prefix web start                # ng serve on :4200, /api proxied to :8080
 ```
+
+`compose.yaml` runs only PostgreSQL; the API and the web app run on the host. `docker
+compose down` stops the database and keeps its data; `docker compose down -v` deletes it.
+
+The database listens on host port 5442 rather than 5432, so it can run alongside other
+projects' databases. If 5442 is taken, export `MERIDIAN_DB_PORT` in the shell before both
+commands: Compose and the `dev` profile each read it. Don't put it in `api/.env`, which
+Compose does not read.
 
 Open `http://localhost:4200`. The proxy means the browser sees one origin, as it does in
 production, so the session cookie behaves the same way in both.
@@ -26,16 +34,16 @@ and a populated story map, so the board has something on it the moment it boots.
 
 ## Configuration
 
-Local defaults are committed in `application-dev.yml` — they point at a throwaway
-container. Secrets are read from the environment and have no committed default:
+Local defaults are committed in `application-dev.yml` — they point at the compose
+database. Secrets are read from the environment and have no committed default:
 
 | Variable | Purpose |
 |---|---|
 | `GITHUB_CLIENT_ID` / `GITHUB_CLIENT_SECRET` | OAuth app credentials |
 | `DATABASE_URL`, `DATABASE_USERNAME`, `DATABASE_PASSWORD` | Production only — the Neon connection; local uses the compose defaults |
 
-Spring Boot reads `api/.env` through `spring.config.import=optional:file:.env[.properties]`.
-`.env` is gitignored; `.env.example` documents the shape.
+The `dev` profile reads `api/.env` through `spring.config.import=optional:file:.env[.properties]`,
+when it runs from `api/`. `.env` is gitignored; copy `api/.env.example` to start one.
 
 ## Tests
 

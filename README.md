@@ -71,7 +71,7 @@ Not runnable yet — these are the commands M1 sets up. Requires Docker, JDK 25 
 (`nvm use` picks it up from `.nvmrc`).
 
 ```bash
-docker compose up -d          # PostgreSQL
+docker compose up -d --wait   # PostgreSQL on 127.0.0.1:5442
 (cd api && ./mvnw spring-boot:run)
 npm --prefix web start
 ```

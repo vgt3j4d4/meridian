@@ -1,0 +1,30 @@
+# Local PostgreSQL for running the API by hand. Tests start their own through Testcontainers.
+# No `name:`: the checkout's folder names the project, so the container, volume and network
+# are prefixed with it, and a second checkout or worktree gets a database of its own.
+
+services:
+  postgres:
+    # The same major version as the tests (api/src/test/.../TestcontainersConfiguration.java).
+    image: postgres:17
+    environment:
+      # Must match api/src/main/resources/application-dev.yml.
+      POSTGRES_DB: meridian
+      POSTGRES_USER: meridian
+      POSTGRES_PASSWORD: meridian
+    ports:
+      # Loopback only. docs/development.md explains the port and MERIDIAN_DB_PORT.
+      - "127.0.0.1:${MERIDIAN_DB_PORT:-5442}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      # Over TCP: on a fresh volume the image's init server answers only on the socket.
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      # Fast polls while starting, so `up --wait` returns quickly; slow ones after.
+      start_period: 30s
+      start_interval: 1s
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+volumes:
+  pgdata:
