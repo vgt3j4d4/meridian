@@ -37,7 +37,8 @@ docs/adr-openapi-contract
 Both long-lived branches are protected by GitHub rulesets, with no bypass — the owner
 included. No direct commits to either and no force pushes: everything arrives by pull
 request. The rulesets also fix how each one merges. A PR into `develop` can only be
-squashed; a PR into `main` can only be merged with a merge commit.
+squashed; a PR into `main` can only be merged with a merge commit. Both require CI's
+`api` and `web` checks to pass before a PR merges.
 
 ## Releasing
 

@@ -90,6 +90,23 @@ the one you do.
 asserted is an invariant — for any `a < b`, the generated key sorts strictly between them —
 and examples cannot express that. See [`ranking.md`](ranking.md).
 
+## CI
+
+[`.github/workflows/ci.yml`](../.github/workflows/ci.yml) runs on every pull request, on
+pushes to `develop` and `main`, and by hand. It runs two jobs on GitHub's Ubuntu runners,
+which are free for a public repository and have Docker for Testcontainers. Each one runs
+the commands above:
+
+- **`api`** — `./mvnw verify`: Spotless, unit tests, integration tests against PostgreSQL 17.
+  When it fails, the Surefire and Failsafe reports are uploaded for seven days.
+- **`web`** — `npm ci`, then `lint`, `build` and `test`. `ng test` type-checks the specs as
+  well as the app.
+
+Both are required checks in the `develop` and `main` rulesets, so a pull request merges
+only when both pass. The workflow has no `paths` filters, because a required check that a
+filter skipped would stay pending and block the merge. Actions are pinned to commit SHAs,
+with the tag in a comment beside each one.
+
 ## Database changes
 
 Write a new migration, then restart the API — Flyway applies it on boot:
