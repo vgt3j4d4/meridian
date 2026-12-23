@@ -12,11 +12,11 @@ on:
 permissions:
   contents: read
 
-# A new push to a pull request cancels its older run. Runs on develop and main are never
-# cancelled, so every merge gets checked.
+# A new push to a pull request cancels its older run. A run on develop or main gets a group
+# of its own, so no later merge can cancel or displace it, and every merge gets checked.
 concurrency:
-  group: ci-${{ github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  group: ci-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: true
 
 # Actions are pinned to commit SHAs; the comment names the tag each one was taken from.
 jobs:
@@ -60,6 +60,9 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
+          # The runner's cached Node 26 can be older than the latest one and bundle an npm
+          # below the floor web/package.json sets, which fails npm ci.
+          check-latest: true
           cache: npm
           cache-dependency-path: web/package-lock.json
       # .npmrc's release-age window and allowScripts apply here as they do locally.
