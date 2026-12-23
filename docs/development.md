@@ -90,6 +90,16 @@ the one you do.
 asserted is an invariant — for any `a < b`, the generated key sorts strictly between them —
 and examples cannot express that. See [`ranking.md`](ranking.md).
 
+## CI
+
+[`.github/workflows/ci.yml`](../.github/workflows/ci.yml) runs on every pull request, on
+pushes to `develop` and `main`, and by hand. Its two jobs, `api` and `web`, run the
+commands under [Tests](#tests) and the web app's lint and build, on GitHub's Ubuntu
+runners: free for a public repository, and with Docker for Testcontainers. When `api`
+fails, its test reports are kept as a run artifact for seven days. The rulesets make both
+jobs required, as [CONTRIBUTING](../CONTRIBUTING.md#branches) describes; the workflow's
+comments explain its choices.
+
 ## Database changes
 
 Write a new migration, then restart the API — Flyway applies it on boot:

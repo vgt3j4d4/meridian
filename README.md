@@ -1,5 +1,7 @@
 # Meridian
 
+[![CI](https://github.com/vgt3j4d4/meridian/actions/workflows/ci.yml/badge.svg?branch=develop)](https://github.com/vgt3j4d4/meridian/actions/workflows/ci.yml)
+
 Visual user story mapping — epics, features and stories on a drag-and-drop grid.
 
 A story map is a two-dimensional picture of a product: epics across the top, features
