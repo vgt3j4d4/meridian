@@ -5,6 +5,7 @@ name: meridian
 
 services:
   postgres:
+    # The same major version as the tests (api/src/test/.../TestcontainersConfiguration.java).
     image: postgres:17
     environment:
       # Must match api/src/main/resources/application-dev.yml.
@@ -12,15 +13,18 @@ services:
       POSTGRES_USER: meridian
       POSTGRES_PASSWORD: meridian
     ports:
-      # Off the default 5432 so other projects' databases can run alongside. Loopback only.
+      # Loopback only. docs/development.md explains the port and MERIDIAN_DB_PORT.
       - "127.0.0.1:${MERIDIAN_DB_PORT:-5442}:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U meridian -d meridian"]
-      interval: 2s
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      # Fast polls while starting, so `up --wait` returns quickly; slow ones after.
+      start_period: 30s
+      start_interval: 1s
+      interval: 30s
       timeout: 5s
-      retries: 15
+      retries: 3
 
 volumes:
   pgdata:

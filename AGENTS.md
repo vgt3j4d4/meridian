@@ -46,9 +46,8 @@ generated client — describes what M1 has still to set up.
 | Fix formatting | `(cd api && ./mvnw spotless:apply)` |
 | Run the API on `:8080` | `(cd api && ./mvnw spring-boot:run)` |
 
-Running the API needs the compose PostgreSQL. It uses host port 5442, not 5432, so it can
-run alongside other projects' databases. `MERIDIAN_DB_PORT` moves it; set it for both
-`docker compose` and the API. `docker compose down -v` also deletes the data.
+Running the API needs the compose PostgreSQL. Its port, and how to move it, are in
+[development.md](docs/development.md#running-locally).
 
 ## Rules no tool checks
 

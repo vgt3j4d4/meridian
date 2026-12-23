@@ -18,14 +18,13 @@ docker compose up -d --wait           # PostgreSQL on 127.0.0.1:5442
 npm --prefix web start                # ng serve on :4200, /api proxied to :8080
 ```
 
-`compose.yaml` runs PostgreSQL 17 alone, under the project name `meridian`, with its data
-in the `meridian_pgdata` volume. The API and the web app run on the host. `docker compose
-down` stops the database and keeps the data; `docker compose down -v` deletes it too.
+`compose.yaml` runs only PostgreSQL; the API and the web app run on the host. `docker
+compose down` stops the database and keeps its data; `docker compose down -v` deletes it.
 
-The database listens on host port 5442 rather than 5432, so it does not fight other
-projects' databases for the default. If 5442 is taken, pick another port and export it for
-both sides: `MERIDIAN_DB_PORT=5452 docker compose up -d --wait`, and the same variable for
-the API, in the shell or in `api/.env`. Compose does not read `api/.env`.
+The database listens on host port 5442 rather than 5432, so it can run alongside other
+projects' databases. If 5442 is taken, export `MERIDIAN_DB_PORT` in the shell before both
+commands: Compose and the `dev` profile each read it. Don't put it in `api/.env`, which
+Compose does not read.
 
 Open `http://localhost:4200`. The proxy means the browser sees one origin, as it does in
 production, so the session cookie behaves the same way in both.
@@ -35,14 +34,13 @@ and a populated story map, so the board has something on it the moment it boots.
 
 ## Configuration
 
-Local defaults are committed in `application-dev.yml` — they point at a throwaway
-container. Secrets are read from the environment and have no committed default:
+Local defaults are committed in `application-dev.yml` — they point at the compose
+database. Secrets are read from the environment and have no committed default:
 
 | Variable | Purpose |
 |---|---|
 | `GITHUB_CLIENT_ID` / `GITHUB_CLIENT_SECRET` | OAuth app credentials |
 | `DATABASE_URL`, `DATABASE_USERNAME`, `DATABASE_PASSWORD` | Production only — the Neon connection; local uses the compose defaults |
-| `MERIDIAN_DB_PORT` | Local only — the compose database's host port, 5442 unless set |
 
 Spring Boot reads `api/.env` through `spring.config.import=optional:file:.env[.properties]`,
 when it runs from `api/`. `.env` is gitignored; copy `api/.env.example` to start one.
