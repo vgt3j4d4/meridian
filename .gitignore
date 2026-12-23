@@ -34,8 +34,8 @@ storybook-static/
 # IDE
 .idea/
 *.iml
-.vscode/*
-!.vscode/extensions.json
+**/.vscode/*
+!**/.vscode/extensions.json
 *.swp
 
 # OS

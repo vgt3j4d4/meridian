@@ -7,8 +7,8 @@ app. It started from the best practices `ng new --ai-config` generates.
 
 ## Dependencies
 
-npm installs only versions at least seven days old, install scripts are off, and
-`package.json` holds ranges, not exact versions. The rules are under **Dependencies** in the
+npm installs only versions at least seven days old, an install script nobody has reviewed
+fails the install, and `package.json` holds ranges, not exact versions. The rules are under **Dependencies** in the
 root [AGENTS.md](../AGENTS.md#rules-no-tool-checks), and how to work with them is in
 [development.md](../docs/development.md#dependencies).
 

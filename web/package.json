@@ -12,6 +12,16 @@
   },
   "private": true,
   "packageManager": "npm@11.21.3",
+  "engines": {
+    "npm": ">=11.21.0"
+  },
+  "devEngines": {
+    "packageManager": {
+      "name": "npm",
+      "version": ">=11.21.0",
+      "onFail": "error"
+    }
+  },
   "dependencies": {
     "@angular/common": "^22.3.0",
     "@angular/compiler": "^22.3.0",

@@ -20,12 +20,15 @@ npm 11 has `min-release-age`: resolve only versions published at least N days ag
 ## Decision
 
 `web/.npmrc` sets `min-release-age=7`. Every install in `web/` resolves against the registry
-as it was a week ago. An urgent security fix is installed with `--min-release-age=0` for
-that one command, and the pull request says so.
+as it was a week ago. An urgent security fix exempts only its own package with
+`--min-release-age-exclude`, for that one command, and the pull request says so. Its new
+transitive dependencies stay inside the window.
 
-The same pull request makes two related settings explicit. The lockfile is committed, and CI
-installs with `npm ci`. Dependency install scripts stay blocked, which npm 11 does by
-default, with every exception recorded in `allowScripts`.
+The same pull request makes three related settings explicit. The lockfile is committed, and
+CI installs with `npm ci`. `strict-allow-scripts=true` makes a dependency install script that
+`allowScripts` doesn't cover fail the install; without it npm 11 runs the script and prints a
+notice afterwards. And `engine-strict` with `engines.npm` refuses an npm too old to know
+either setting, which would otherwise ignore both without a word.
 
 ## Alternatives rejected
 
