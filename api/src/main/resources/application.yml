@@ -1,0 +1,26 @@
+spring:
+  application:
+    name: meridian-api
+  profiles:
+    # Locally the dev profile applies unless another one is set; production sets prod.
+    default: dev
+  threads:
+    virtual:
+      enabled: true
+  jpa:
+    # Lazy loading must never reach a controller (ADR 0011).
+    open-in-view: false
+    hibernate:
+      # Flyway owns the schema; Hibernate only checks the entities against it.
+      ddl-auto: validate
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health, info
+  endpoint:
+    health:
+      # Up or down only. Details would show the database and the disk to anyone.
+      show-components: never
+      show-details: never

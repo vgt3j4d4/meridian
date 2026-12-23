@@ -1,0 +1,9 @@
+# Local defaults. They point at a throwaway PostgreSQL container, so they are not secrets.
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5432/meridian
+    username: meridian
+    password: meridian
+
+meridian:
+  public-url: http://localhost:4200
