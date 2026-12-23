@@ -1,12 +1,12 @@
 # Roadmap
 
-Eight milestones, 58 issues. The
+Eight milestones, 59 issues. The
 [GitHub milestones](https://github.com/vgt3j4d4/meridian/milestones) are the live version;
 this page explains the ordering.
 
 | # | Milestone | Issues | Ships |
 |---|---|---|---|
-| M1 | Foundation & deploy | 8 | An empty app, live on the internet |
+| M1 | Foundation & deploy | 9 | An empty app, live on the internet |
 | M2 | Data model & API | 11 | Schema, layering, validation, error contract, logging |
 | M3 | Board UI | 9 | The whiteboard, rendering real data; selection, zoom, the map's title |
 | M4 | Drag & drop & ranking | 7 | The reason this project exists, and undo |
