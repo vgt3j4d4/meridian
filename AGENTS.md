@@ -51,6 +51,7 @@ Storybook, Playwright — describes what is still to be set up.
 | ESLint and Prettier check | `npm --prefix web run lint` |
 | Fix web formatting | `npm --prefix web run format` |
 | Production build of the web app | `npm --prefix web run build` |
+| Dependency advisories, moderate and up | `npm --prefix web run audit` |
 
 Running the API needs the compose PostgreSQL. Its port, and how to move it, are in
 [development.md](docs/development.md#running-locally).
@@ -115,7 +116,11 @@ are not, and breaking one costs more than a failed build.
 - `web/.npmrc`'s 7-day release-age window stays on
   ([ADR 0015](docs/decisions/0015-release-age-window-for-npm.md)). An install that skips it
   says so in the pull request.
-- An `allowScripts` entry becomes `true` only after its install script has been read.
+- An `allowScripts` entry becomes `true` only after its install script has been read, one
+  package at a time, never with `--all`.
+- `package.json` has no exact versions. `ng add` writes them; turn each into a `^` range.
+- After a dependency change, `npm --prefix web run audit` passes. How to do all of this is in
+  [development.md](docs/development.md#dependencies).
 
 **Hosting**
 

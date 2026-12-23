@@ -3,6 +3,8 @@ node_modules/
 dist/
 *.tsbuildinfo
 .angular/
+out-tsc/
+__screenshots__/
 
 # Java / Maven
 target/

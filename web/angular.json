@@ -5,11 +5,9 @@
     "packageManager": "npm",
     "schematicCollections": ["angular-eslint"]
   },
-  "newProjectRoot": "projects",
   "projects": {
     "web": {
       "projectType": "application",
-      "schematics": {},
       "root": "",
       "sourceRoot": "src",
       "prefix": "mer",

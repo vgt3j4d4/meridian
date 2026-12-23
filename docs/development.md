@@ -46,12 +46,13 @@ npm --prefix web install <package>@<version> --min-release-age=0
 ```
 
 npm blocks dependency install scripts unless `allowScripts` in `web/package.json` allows
-them. The packages listed there are all set to `false`: each ships a prebuilt binary, and the
-build works without its script. A new entry gets reviewed before it becomes `true`.
+them. Every entry there is `false`: each of those packages ships a prebuilt binary, and the
+build works without its script.
 
-`npm audit` after any dependency change. `ng add` pins its own dependencies exactly, to the
-versions its release was built with, and those can carry advisories newer versions have
-fixed.
+`ng add` writes exact versions, the ones its release was built with, and those can carry
+advisories that later versions fix. Turn each into a `^` range, and run
+`npm --prefix web run audit` after any dependency change. If an advisory sits in a transitive
+dependency no range can reach, `overrides` in `package.json` is the fallback.
 
 ## Configuration
 

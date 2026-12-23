@@ -54,6 +54,6 @@ this was adopted, `ng new` came from CLI 22.3.1 and `ng add angular-eslint` had 
 22.8.0, because the latest releases were days old.
 
 **Watch for this.** An install that fails with `ETARGET ... with a date before` is the
-window, not a missing version. And `ng add` pins its own dependencies to the versions its
-release was built with, which can be older than the window requires and carry advisories.
-`npm audit` after one.
+window, not a missing version. And `ng add` writes exact versions, the ones its release was
+built with: they can be older than the window requires, and carry advisories that later
+versions fix.
