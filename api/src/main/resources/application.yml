@@ -1,9 +1,6 @@
 spring:
   application:
     name: meridian-api
-  config:
-    # Local secrets, from api/.env when the API runs from api/. Gitignored; see .env.example.
-    import: optional:file:.env[.properties]
   profiles:
     # Locally the dev profile applies unless another one is set; production sets prod.
     default: dev

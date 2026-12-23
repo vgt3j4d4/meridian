@@ -42,7 +42,7 @@ database. Secrets are read from the environment and have no committed default:
 | `GITHUB_CLIENT_ID` / `GITHUB_CLIENT_SECRET` | OAuth app credentials |
 | `DATABASE_URL`, `DATABASE_USERNAME`, `DATABASE_PASSWORD` | Production only — the Neon connection; local uses the compose defaults |
 
-Spring Boot reads `api/.env` through `spring.config.import=optional:file:.env[.properties]`,
+The `dev` profile reads `api/.env` through `spring.config.import=optional:file:.env[.properties]`,
 when it runs from `api/`. `.env` is gitignored; copy `api/.env.example` to start one.
 
 ## Tests

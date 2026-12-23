@@ -1,5 +1,9 @@
 # Local defaults. They point at the compose PostgreSQL (compose.yaml), so they are not secrets.
 spring:
+  config:
+    # Local secrets, from api/.env when the API runs from api/. Gitignored; see .env.example.
+    # Here rather than in application.yml, so production never reads a stray .env.
+    import: optional:file:.env[.properties]
   datasource:
     url: jdbc:postgresql://localhost:${MERIDIAN_DB_PORT:5442}/meridian
     username: meridian
