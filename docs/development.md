@@ -93,19 +93,12 @@ and examples cannot express that. See [`ranking.md`](ranking.md).
 ## CI
 
 [`.github/workflows/ci.yml`](../.github/workflows/ci.yml) runs on every pull request, on
-pushes to `develop` and `main`, and by hand. It runs two jobs on GitHub's Ubuntu runners,
-which are free for a public repository and have Docker for Testcontainers. Each one runs
-the commands above:
-
-- **`api`** — `./mvnw verify`: Spotless, unit tests, integration tests against PostgreSQL 17.
-  When it fails, the Surefire and Failsafe reports are uploaded for seven days.
-- **`web`** — `npm ci`, then `lint`, `build` and `test`. `ng test` type-checks the specs as
-  well as the app.
-
-Both are required checks in the `develop` and `main` rulesets, so a pull request merges
-only when both pass. The workflow has no `paths` filters, because a required check that a
-filter skipped would stay pending and block the merge. Actions are pinned to commit SHAs,
-with the tag in a comment beside each one.
+pushes to `develop` and `main`, and by hand. Its two jobs, `api` and `web`, run the
+commands under [Tests](#tests) and the web app's lint and build, on GitHub's Ubuntu
+runners: free for a public repository, and with Docker for Testcontainers. When `api`
+fails, its test reports are kept as a run artifact for seven days. The rulesets make both
+jobs required, as [CONTRIBUTING](../CONTRIBUTING.md#branches) describes; the workflow's
+comments explain its choices.
 
 ## Database changes
 

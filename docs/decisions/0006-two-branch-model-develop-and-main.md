@@ -74,6 +74,6 @@ than quietly ignored.
 - **A hotfix's back-merge into `develop`** needs a merge commit too, which `develop`'s
   ruleset refuses. The rule is relaxed for that one PR and restored after. Hotfixes are
   rare enough that a standing exception would cost more than it saves.
-- **CI gates both branches** (added 2026-12-23). Both rulesets require the `api` and `web`
-  checks from GitHub Actions to pass before a PR merges. A branch need not be up to date
-  with its base first: with one developer, that would only re-run CI after every merge.
+- **CI gates both branches** (added 2026-12-23). Both rulesets require CI's checks to pass
+  before a PR merges. A branch need not be up to date with its base first: with one
+  developer, that would only re-run CI after every merge.
