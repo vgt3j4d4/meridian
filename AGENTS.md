@@ -6,7 +6,8 @@ already written down. This file says where, and adds what an agent needs that th
 documents leave out.
 
 **Status:** both sides are scaffolded and nothing more. `api/` serves health and build info;
-`web/` is Angular's starter page. Each side has its own `AGENTS.md` for the rules that apply
+`web/` has its routes (`/maps`, `/maps/:id`, `/demo`, `/share/:token`, a not-found and an
+error page), each rendering a placeholder. Each side has its own `AGENTS.md` for the rules that apply
 to it alone: [api/AGENTS.md](api/AGENTS.md) and [web/AGENTS.md](web/AGENTS.md).
 
 ## Before changing anything

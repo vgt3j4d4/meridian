@@ -31,7 +31,10 @@ root [AGENTS.md](../AGENTS.md#rules-no-tool-checks), and how to work with them i
 - `inject()`, not constructor injection. Singleton services use `@Service`.
 - Board state lives in `BoardStore`; tab-only state in component signals
   ([architecture](../docs/architecture.md#state-ownership-on-the-client)).
-- Feature routes are lazy-loaded.
+- Feature routes are lazy-loaded. The not-found and error pages are eager, so they still
+  render when a chunk cannot load.
+- Route params reach components as `input()`s, through `withComponentInputBinding()`. Don't
+  inject `ActivatedRoute` to read them.
 - Signal Forms (`@angular/forms/signals`) for new forms.
 
 ## Templates and styles
